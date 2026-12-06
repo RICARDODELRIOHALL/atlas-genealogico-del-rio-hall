@@ -122,11 +122,12 @@ function Atlas({ ds, setDs }: { ds: Dataset; setDs: (d: Dataset) => Promise<void
     const e: Edge[] = [];
     for (const u of layout.unions) {
       for (const childKey of u.childKeys) e.push({ id: `e${u.key}-${childKey}`, source: childKey, target: u.key, type: "smoothstep", selectable: false, focusable: false });
-      const containsEdward = u.childKeys.some((key) => layout.apps.find((a) => a.key === key)?.personId === "FS:LYWX-CBR");
+      const routeChildren = new Set(["FS:LYD7-TB9", "FS:LBYQ-Z26", "FS:9SS7-5BT", "FS:LYWX-CBR"]);
+      const routeChildId = u.childKeys.map((key) => layout.apps.find((a) => a.key === key)?.personId).find((personId) => personId && routeChildren.has(personId));
       for (const p of u.parentKeys) {
         const parentId = layout.apps.find((a) => a.key === p)?.personId;
-        const role = containsEdward
-          ? d.parents.get("FS:LYWX-CBR")?.find((link) => link.parent === parentId)?.role
+        const role = routeChildId
+          ? d.parents.get(routeChildId)?.find((link) => link.parent === parentId)?.role
           : "";
         e.push({ id: `e${u.key}-${p}`, source: u.key, target: p, type: "step", selectable: false, focusable: false,
           ...(role ? { label: role.toUpperCase(), labelStyle: { fill: "var(--gold)", fontSize: 11, fontWeight: 700 }, labelBgStyle: { fill: "var(--card)", fillOpacity: 0.94 }, labelBgPadding: [4, 2], labelBgBorderRadius: 3 } : {}) });
