@@ -10,9 +10,10 @@ import { useState } from "react";
 
 type Actions = { anc: (id: string) => void; desc: (id: string) => void; toRoot: (id: string) => void; path: (a: string, b: string) => string[] | null; setRoot?: (id: string) => void; rootId?: string };
 
-export function PersonPanel({ d, id, appCount, onClose, goTo, actions, pathFrom, setPathFrom }: {
+export function PersonPanel({ d, id, appCount, onClose, goTo, actions, pathFrom, setPathFrom, appearanceKey, focusParentage }: {
   d: Derived; id: string; appCount: number; onClose: () => void; goTo: (id: string) => void; actions: Actions;
   pathFrom: string | null; setPathFrom: (s: string | null) => void;
+  appearanceKey: string | null; focusParentage: (childId: string, parentId: string, appearanceKey?: string | null) => void;
 }) {
   const p = d.byId.get(id)!;
   const [route, setRoute] = useState<string[] | null>(null);
@@ -96,7 +97,17 @@ export function PersonPanel({ d, id, appCount, onClose, goTo, actions, pathFrom,
           </section>}
           <section>
             <h3 className="mb-1 text-xs uppercase tracking-widest text-gold">Progenitores</h3>
-            {parents.length ? parents.map((l) => <PersonLink key={l.parent} pid={l.parent} extra={l.role || "rol no indicado"} />) : <p className="text-sm italic text-muted-foreground">Sin información</p>}
+            {parents.length ? <>
+              <p className="mb-2 text-xs text-muted-foreground">Pulsa un progenitor para enfocar su conexión exacta con esta persona en el árbol.</p>
+              <div className="space-y-2">
+                {parents.map((l) => <button key={l.parent} className="block w-full rounded-md border border-border bg-secondary/40 px-3 py-2 text-left hover:border-gold/60 hover:bg-secondary"
+                  onClick={() => focusParentage(id, l.parent, appearanceKey)} title={`Mostrar el vínculo de ${l.role || "progenitor/a"} con ${p.name}`}>
+                  <span className="block text-[10px] uppercase tracking-wider text-gold">{l.role || "progenitor/a"}</span>
+                  <span className="block text-sm">{d.byId.get(l.parent)!.name}</span>
+                  <span className="font-mono text-xs text-muted-foreground">{d.byId.get(l.parent)!.fsId || l.parent}</span>
+                </button>)}
+              </div>
+            </> : <p className="text-sm italic text-muted-foreground">Sin información</p>}
           </section>
           <section>
             <h3 className="mb-1 text-xs uppercase tracking-widest text-gold">Uniones</h3>

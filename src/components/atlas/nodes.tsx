@@ -3,7 +3,7 @@ import type { CSSProperties } from "react";
 import { Handle, Position, type NodeProps, type Node } from "@xyflow/react";
 import type { Person } from "@/lib/genealogy/types";
 
-export type PersonNodeData = { p: Person; gen: number; isRef: boolean; branch: string; color?: string };
+export type PersonNodeData = { p: Person; gen: number; isRef: boolean; branch: string; color?: string; focusRole?: string };
 export const BRANCH_LABEL_W = 3200;
 export const BRANCH_LABEL_H = 700;
 export const GEN_LABEL_H = 140;
@@ -14,10 +14,11 @@ export const PersonNode = memo(function PersonNode({ data }: NodeProps<Node<Pers
   return (
     <div className={`pcard${isRef ? " ref" : ""}`} data-branch={branch} style={{ ...(data.color ? { "--b": data.color } : {}), width: "100%", height: "100%" } as CSSProperties} title={isRef ? "Otra aparición del mismo registro" : p.name}>
       <Handle type="target" position={Position.Left} isConnectable={false} style={{ opacity: 0 }} />
+      {data.focusRole && <div className="role">{data.focusRole}</div>}
       <div className="nm">{p.name || "Sin nombre registrado"}</div>
       <div className="dt">{life(p)}</div>
       <div className="id flex items-center gap-2">
-        <span>{p.fsId || p.id}</span><span className="opacity-60">G{gen}</span>
+        <span>{p.fsId || p.id}</span>{!data.focusRole && <span className="opacity-60">G{gen}</span>}
         {isRef && <span className="flag">↪ repetido</span>}
       </div>
       <Handle type="source" position={Position.Right} isConnectable={false} style={{ opacity: 0 }} />

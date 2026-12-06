@@ -77,6 +77,7 @@ function Atlas({ ds, setDs }: { ds: Dataset; setDs: (d: Dataset) => Promise<void
   const [selected, setSelected] = useState<string | null>(null);
   const [selApp, setSelApp] = useState<string | null>(null);
   const [mode, setMode] = useState<Mode>({ kind: "none" });
+  const [focusGraph, setFocusGraph] = useState<{ childId: string; parents: { id: string; role: string }[] } | null>(null);
   const [pathFrom, setPathFrom] = useState<string | null>(null);
   const [hidden, setHidden] = useState<Set<string>>(new Set());
   const [zoomLvl, setZoomLvl] = useState<"far" | "mid" | "near">("mid");
@@ -171,7 +172,27 @@ function Atlas({ ds, setDs }: { ds: Dataset; setDs: (d: Dataset) => Promise<void
   const appPerson = useMemo(() => new Map(uniqueApps.map((a) => [a.key, a.personId])), [uniqueApps]);
   const unionByKey = useMemo(() => new Map(displayUnions.map((u) => [u.key, u])), [displayUnions]);
   const isPersonHidden = (personId: string) => [...(personBranches.get(personId) ?? [])].every((branch) => hidden.has(branch));
-  const nodes = useMemo(() => baseNodes.map((n) => {
+  const focusedFamily = useMemo(() => {
+    if (!focusGraph) return null;
+    const child = d.byId.get(focusGraph.childId);
+    if (!child) return null;
+    const centerX = 0, parentX = 600, parentStep = 110;
+    const childKey = `focus-child-${child.id}`, unionKey = `focus-family-${child.id}`;
+    const parentNodes = focusGraph.parents.flatMap((entry, index) => {
+      const p = d.byId.get(entry.id);
+      if (!p) return [];
+      const y = (index - (focusGraph.parents.length - 1) / 2) * parentStep;
+      return [{ id: `focus-parent-${p.id}`, type: "person", className: "hl", position: { x: parentX, y: y - CARD_H / 2 }, width: CARD_W, height: CARD_H, draggable: false, connectable: false,
+        data: { p, gen: 0, isRef: false, branch: "Padres", color: "var(--gold)", focusRole: entry.role || (p.sex === "F" ? "Madre" : "Padre") } satisfies PersonNodeData } as Node];
+    });
+    const childNode: Node = { id: childKey, type: "person", className: "hl", position: { x: centerX, y: -CARD_H / 2 }, width: CARD_W, height: CARD_H, draggable: false, connectable: false,
+      data: { p: child, gen: 0, isRef: false, branch: "Central", color: "var(--gold)", focusRole: "Hijo/a" } satisfies PersonNodeData };
+    const unionNode: Node = { id: unionKey, type: "union", position: { x: parentX - 100, y: -4 }, draggable: false, selectable: false, data: {} };
+    const edges: Edge[] = [{ id: `focus-edge-${childKey}`, source: childKey, target: unionKey, type: "smoothstep", className: "hl", selectable: false, focusable: false },
+      ...focusGraph.parents.flatMap((entry) => [{ id: `focus-edge-${entry.id}`, source: unionKey, target: `focus-parent-${entry.id}`, type: "step", className: "hl", selectable: false, focusable: false } as Edge])];
+    return { nodes: [childNode, unionNode, ...parentNodes], edges };
+  }, [focusGraph, d]);
+  const normalNodes = useMemo(() => baseNodes.map((n) => {
     if (n.type !== "person") {
       if (n.type === "blabel") return { ...n, hidden: hidden.has(n.data.label) };
       if (n.type === "union") { const u = unionByKey.get(n.id); return u && u.childKeys.every((key) => isPersonHidden(appPerson.get(key)!)) && u.parentKeys.every((key) => isPersonHidden(appPerson.get(key)!)) ? { ...n, hidden: true } : n; }
@@ -182,6 +203,7 @@ function Atlas({ ds, setDs }: { ds: Dataset; setDs: (d: Dataset) => Promise<void
     const hide = isPersonHidden(pid);
     return cls || hide ? { ...n, className: cls, hidden: hide } : n;
   }), [baseNodes, hl, selected, selApp, hidden, appBranch, appPerson, unionByKey, personBranches]);
+  const nodes = focusGraph ? (focusedFamily?.nodes ?? []) : normalNodes;
   const edges = useMemo(() => {
     if (!hl.size) return baseEdges;
     return baseEdges.map((e) => {
@@ -190,13 +212,26 @@ function Atlas({ ds, setDs }: { ds: Dataset; setDs: (d: Dataset) => Promise<void
       return ok(s, e.source) && ok(t, e.target) ? { ...e, className: "hl" } : e;
     });
   }, [baseEdges, hl, appPerson, unionByKey]);
+  const visibleEdges = focusGraph ? (focusedFamily?.edges ?? []) : edges;
 
   const goTo = useCallback((pid: string, appKey?: string) => {
+    setFocusGraph(null); setMode({ kind: "none" });
     const a = canonicalByPerson.get(pid);
     if (!a) { if (d.byId.has(pid)) { setSelected(pid); setSelApp(null); } return; }
     setSelected(pid); setSelApp(a.key);
     rf.setCenter(a.x + a.width / 2, a.y, { zoom: Math.max(rf.getZoom(), 0.9), duration: 900 });
   }, [canonicalByPerson, rf, d]);
+  const focusParentage = useCallback((childId: string, parentId: string) => {
+    const child = d.byId.get(childId);
+    const parents = d.parents.get(childId) ?? [];
+    if (!child || !parents.some((entry) => entry.parent === parentId)) { goTo(parentId); return; }
+    const childName = d.byId.get(childId)?.name ?? childId;
+    const parentNames = parents.map((entry) => d.byId.get(entry.parent)?.name ?? entry.parent);
+    setMode({ kind: "path", ids: [childId, ...parents.map((entry) => entry.parent)], label: `Progenitores de ${childName}: ${parentNames.join(" + ")}` });
+    setFocusGraph({ childId, parents: parents.map((entry) => ({ id: entry.parent, role: entry.role })) });
+    rf.fitBounds({ x: -35, y: -115, width: 1070, height: 230 }, { duration: 850, padding: 0.12 });
+    setSelected(null); setSelApp(null);
+  }, [d, goTo, rf]);
   const fitAll = useCallback(() => rf.fitView({ duration: 900, padding: { top: "140px", bottom: "24px", left: "24px", right: "24px" }, minZoom: 0.005 }), [rf]);
   const goRoot = useCallback(() => goTo(ds.meta.root), [goTo, ds.meta.root]);
   const prevRoot = useRef(ds.meta.root);
@@ -240,9 +275,9 @@ function Atlas({ ds, setDs }: { ds: Dataset; setDs: (d: Dataset) => Promise<void
     <div className="relative h-dvh w-full overflow-hidden bg-canvas" data-zoom={zoomLvl}>
       <ReactFlow
         className={`atlas-flow${hl.size ? " dimmed" : ""}`}
-        nodes={nodes} edges={edges} nodeTypes={nodeTypes}
+        nodes={nodes} edges={visibleEdges} nodeTypes={nodeTypes}
         onInit={onInit} onMove={onMove}
-        onNodeClick={(_, n) => { if (n.type === "person") { setSelected(appPerson.get(n.id)!); setSelApp(n.id); } }}
+        onNodeClick={(_, n) => { if (n.type === "person") { const pid = (n.data as PersonNodeData).p.id; setFocusGraph(null); setMode({ kind: "none" }); setSelected(pid); setSelApp(appPerson.has(n.id) ? n.id : null); } }}
         onPaneClick={() => setSelApp(null)}
         minZoom={0.005} maxZoom={2.5} onlyRenderVisibleElements nodesDraggable={false} nodesConnectable={false}
         elementsSelectable={false} zoomOnDoubleClick proOptions={{ hideAttribution: true }} panOnScroll={false}
@@ -252,12 +287,12 @@ function Atlas({ ds, setDs }: { ds: Dataset; setDs: (d: Dataset) => Promise<void
         <MiniMap pannable zoomable className="!hidden md:!block" nodeColor={(n) => n.type === "person" ? ((n.className ?? "").includes("hl") || (n.className ?? "").includes("sel") ? "var(--gold)" : BRANCH_COLORS[(n.data as PersonNodeData).branch] ?? "var(--branch-other)") : "transparent"} maskColor="oklch(0.13 0.025 260 / 0.7)" />
       </ReactFlow>
       <Toolbar ds={ds} d={d} layout={layout} branchList={branchList} hidden={hidden} setHidden={setHidden}
-        goTo={goTo} goRoot={goRoot} fitAll={fitAll} goGen={goGen} mode={mode} clearMode={() => setMode({ kind: "none" })}
+        goTo={goTo} goRoot={goRoot} fitAll={fitAll} goGen={goGen} mode={mode} clearMode={() => { setMode({ kind: "none" }); setFocusGraph(null); }}
         setDs={setDs} selected={selected} />
       {ds.persons.length === 0 && <EmptyState onImport={() => document.getElementById("atlas-import-input")?.click()} />}
       {selected && d.byId.has(selected) && (
         <PersonPanel d={d} id={selected} appCount={1} onClose={() => { setSelected(null); setSelApp(null); }}
-          goTo={goTo} actions={actions} pathFrom={pathFrom} setPathFrom={setPathFrom} />
+          goTo={goTo} actions={actions} pathFrom={pathFrom} setPathFrom={setPathFrom} appearanceKey={selApp} focusParentage={focusParentage} />
       )}
     </div>
   );
