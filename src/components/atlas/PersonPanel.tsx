@@ -98,7 +98,7 @@ export function PersonPanel({ d, id, appCount, onClose, goTo, actions, pathFrom,
           <section>
             <h3 className="mb-1 text-xs uppercase tracking-widest text-gold">Progenitores</h3>
             {parents.length ? <>
-              <p className="mb-2 text-xs text-muted-foreground">Pulsa un progenitor para enfocar su conexión exacta con esta persona en el árbol.</p>
+              <p className="mb-2 text-xs text-muted-foreground">Pulsa un progenitor para resaltar su vínculo y la ruta de esta rama hasta la persona central, dentro del árbol completo.</p>
               <div className="space-y-2">
                 {parents.map((l) => <button key={l.parent} className="block w-full rounded-md border border-border bg-secondary/40 px-3 py-2 text-left hover:border-gold/60 hover:bg-secondary"
                   onClick={() => focusParentage(id, l.parent, appearanceKey)} title={`Mostrar el vínculo de ${l.role || "progenitor/a"} con ${p.name}`}>

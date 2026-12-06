@@ -111,7 +111,7 @@ export function Toolbar(props: {
         </div>
       </header>
       {props.mode.kind !== "none" && (
-        <div className="absolute bottom-4 left-1/2 z-10 flex -translate-x-1/2 items-center gap-2 rounded-full border border-gold/50 bg-card/95 px-4 py-1.5 text-sm text-gold shadow-lg max-md:bottom-auto max-md:top-28">
+        <div className="absolute bottom-4 left-1/2 z-10 flex max-w-[min(86vw,1100px)] -translate-x-1/2 items-center gap-2 rounded-xl border border-gold/50 bg-card/95 px-4 py-2 text-sm text-gold shadow-lg max-md:bottom-auto max-md:top-28">
           {props.mode.label}
           <button onClick={props.clearMode} aria-label="Quitar resaltado"><X className="h-4 w-4" /></button>
         </div>
