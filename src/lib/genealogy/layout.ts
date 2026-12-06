@@ -202,7 +202,8 @@ export function computeLayout(d: Derived, root: string): LayoutResult {
     const coupleKeys = new Set(consolidatedCouple.map((person) => person.key));
     const childCenters = [...apps.values()].filter((person) => person.parentKeys.some((key) => coupleKeys.has(key)));
     const elderCenters = consolidatedCouple.flatMap((person) => person.parentKeys.map((key) => apps.get(key)).filter(Boolean) as Appearance[]);
-    const neighbors = [...childCenters, ...elderCenters];
+    const sons = childCenters.filter((person) => ["FS:LYWX-CBR", "FS:L7TR-TVZ"].includes(person.personId));
+    const neighbors = sons.length ? sons : [...childCenters, ...elderCenters];
     if (neighbors.length) {
       const centerY = neighbors.reduce((sum, person) => sum + person.y, 0) / neighbors.length;
       const separation = (consolidatedCouple[0].height + consolidatedCouple[1].height) / 2 + G26_GAP;
