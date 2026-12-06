@@ -2,7 +2,7 @@
 import type { Derived } from "./types";
 
 export const CARD_W = 410, CARD_H = 66, COL_W = 480;
-const TIGHT = 6, GAP = 18, G25_GAP = 48;
+const TIGHT = 6, GAP = 18, G25_GAP = 48, G26_GAP = 64;
 export function personCardSize(name: string) {
   const text = name || "Sin nombre registrado";
   const width = Math.min(CARD_W, Math.max(250, Math.ceil(text.length * 8.2 + 28)));
@@ -73,7 +73,7 @@ export function computeLayout(d: Derived, root: string): LayoutResult {
         const depth = Math.min(cs[j].bot.length, cs[i].top.length);
         for (let dd = 0; dd < depth; dd++) {
           const generation = a.depth + 2 + dd;
-          const minGap = generation === 25 ? G25_GAP : dd === 0 ? TIGHT : GAP;
+          const minGap = generation === 26 ? G26_GAP : generation === 25 ? G25_GAP : dd === 0 ? TIGHT : GAP;
           need = Math.max(need, offs[j] + cs[j].bot[dd] - cs[i].top[dd] + minGap);
         }
       }
