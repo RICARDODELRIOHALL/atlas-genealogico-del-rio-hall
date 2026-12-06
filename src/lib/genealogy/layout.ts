@@ -34,10 +34,13 @@ export function computeLayout(d: Derived, root: string): LayoutResult {
   const apps = new Map<string, Appearance>();
   const byPerson = new Map<string, Appearance[]>();
   const expanded = new Set<string>();
+  const singleCardIds = new Set(["FS:9SS7-5BT"]);
+  const singleCards = new Map<string, Appearance>();
   let seq = 0;
   const mk = (pid: string, depth: number, child: string | null, group: Appearance["group"]) => {
     const size = personCardSize(d.byId.get(pid)?.name ?? "");
     const a: Appearance = { key: `a${seq++}`, personId: pid, gen: depth + 1, depth, isRef: false, childKey: child, parentKeys: [], x: 0, y: 0, ...size, group };
+    if (singleCardIds.has(pid) && !singleCards.has(pid)) singleCards.set(pid, a);
     apps.set(a.key, a); (byPerson.get(pid) ?? byPerson.set(pid, []).get(pid)!).push(a); return a;
   };
   const expandBFS = (start: Appearance[]) => {
@@ -46,7 +49,11 @@ export function computeLayout(d: Derived, root: string): LayoutResult {
       const a = q.shift()!;
       if (expanded.has(a.personId)) { a.isRef = true; continue; }
       expanded.add(a.personId);
-      for (const p of orderedParents(d, a.personId)) { const pa = mk(p, a.depth + 1, a.key, a.group); a.parentKeys.push(pa.key); q.push(pa); }
+      for (const p of orderedParents(d, a.personId)) {
+        const canonical = singleCardIds.has(p) ? singleCards.get(p) : undefined;
+        if (canonical) { a.parentKeys.push(canonical.key); continue; }
+        const pa = mk(p, a.depth + 1, a.key, a.group); a.parentKeys.push(pa.key); q.push(pa);
+      }
     }
   };
   const roots: Appearance[] = [];
