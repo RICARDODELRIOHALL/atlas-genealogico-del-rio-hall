@@ -41,8 +41,6 @@ export function computeLayout(d: Derived, root: string): LayoutResult {
   const apps = new Map<string, Appearance>();
   const byPerson = new Map<string, Appearance[]>();
   const expanded = new Set<string>();
-  const singleCardIds = new Set(["FS:9SS7-5BT"]);
-  const singleCards = new Map<string, Appearance>();
   // Merge duplicate appearances within these generations; preserve appearances at
   // different depths so each relationship stays in its correct generation column.
   const deduplicatedGenerations = new Set([20, 26]);
@@ -51,7 +49,6 @@ export function computeLayout(d: Derived, root: string): LayoutResult {
   const mk = (pid: string, depth: number, child: string | null, group: Appearance["group"]) => {
     const size = personCardSize(d.byId.get(pid)?.name ?? "");
     const a: Appearance = { key: `a${seq++}`, personId: pid, gen: depth + 1, depth, isRef: false, childKey: child, parentKeys: [], x: 0, y: 0, ...size, group };
-    if (singleCardIds.has(pid) && !singleCards.has(pid)) singleCards.set(pid, a);
     if (deduplicatedGenerations.has(a.gen)) {
       const cards = generationCards.get(a.gen) ?? generationCards.set(a.gen, new Map()).get(a.gen)!;
       if (!cards.has(pid)) cards.set(pid, a);
@@ -65,11 +62,9 @@ export function computeLayout(d: Derived, root: string): LayoutResult {
       if (expanded.has(a.personId)) { a.isRef = true; continue; }
       expanded.add(a.personId);
       for (const p of orderedParents(d, a.personId)) {
-        const canonical = singleCardIds.has(p) ? singleCards.get(p) : undefined;
         const parentGeneration = a.depth + 2;
         const sameGeneration = deduplicatedGenerations.has(parentGeneration) ? generationCards.get(parentGeneration)?.get(p) : undefined;
-        const shared = canonical ?? sameGeneration;
-        if (shared) { a.parentKeys.push(shared.key); continue; }
+        if (sameGeneration) { a.parentKeys.push(sameGeneration.key); continue; }
         const pa = mk(p, a.depth + 1, a.key, a.group); a.parentKeys.push(pa.key); q.push(pa);
       }
     }
