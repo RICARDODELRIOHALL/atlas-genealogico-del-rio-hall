@@ -43,13 +43,19 @@ export function computeLayout(d: Derived, root: string): LayoutResult {
   const expanded = new Set<string>();
   const singleCardIds = new Set(["FS:9SS7-5BT"]);
   const singleCards = new Map<string, Appearance>();
-  const generation20Cards = new Map<string, Appearance>();
+  // Merge duplicate appearances within these generations; preserve appearances at
+  // different depths so each relationship stays in its correct generation column.
+  const deduplicatedGenerations = new Set([20, 26]);
+  const generationCards = new Map<number, Map<string, Appearance>>();
   let seq = 0;
   const mk = (pid: string, depth: number, child: string | null, group: Appearance["group"]) => {
     const size = personCardSize(d.byId.get(pid)?.name ?? "");
     const a: Appearance = { key: `a${seq++}`, personId: pid, gen: depth + 1, depth, isRef: false, childKey: child, parentKeys: [], x: 0, y: 0, ...size, group };
     if (singleCardIds.has(pid) && !singleCards.has(pid)) singleCards.set(pid, a);
-    if (a.gen === 20 && !generation20Cards.has(pid)) generation20Cards.set(pid, a);
+    if (deduplicatedGenerations.has(a.gen)) {
+      const cards = generationCards.get(a.gen) ?? generationCards.set(a.gen, new Map()).get(a.gen)!;
+      if (!cards.has(pid)) cards.set(pid, a);
+    }
     apps.set(a.key, a); (byPerson.get(pid) ?? byPerson.set(pid, []).get(pid)!).push(a); return a;
   };
   const expandBFS = (start: Appearance[]) => {
@@ -60,7 +66,8 @@ export function computeLayout(d: Derived, root: string): LayoutResult {
       expanded.add(a.personId);
       for (const p of orderedParents(d, a.personId)) {
         const canonical = singleCardIds.has(p) ? singleCards.get(p) : undefined;
-        const sameGeneration = a.depth + 2 === 20 ? generation20Cards.get(p) : undefined;
+        const parentGeneration = a.depth + 2;
+        const sameGeneration = deduplicatedGenerations.has(parentGeneration) ? generationCards.get(parentGeneration)?.get(p) : undefined;
         const shared = canonical ?? sameGeneration;
         if (shared) { a.parentKeys.push(shared.key); continue; }
         const pa = mk(p, a.depth + 1, a.key, a.group); a.parentKeys.push(pa.key); q.push(pa);
