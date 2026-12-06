@@ -223,6 +223,14 @@ export function computeLayout(d: Derived, root: string): LayoutResult {
   if (henry && eleanor && kingJohn && isabelle) {
     kingJohn.y = henry.y;
     isabelle.y = eleanor.y;
+    const kingJohnParents = kingJohn.parentKeys.map((key) => apps.get(key)).filter(Boolean) as Appearance[];
+    const henryII = kingJohnParents.find((parent) => parent.personId === "FS:LYD7-TB9");
+    if (henryII) {
+      henryII.y = kingJohn.y;
+      const henryIIParents = henryII.parentKeys.map((key) => apps.get(key)).filter(Boolean) as Appearance[];
+      const matilda = henryIIParents.find((parent) => parent.personId === "FS:9CW3-3SK");
+      if (matilda) matilda.y = kingJohn.y;
+    }
   }
 
   const list = [...apps.values()];
