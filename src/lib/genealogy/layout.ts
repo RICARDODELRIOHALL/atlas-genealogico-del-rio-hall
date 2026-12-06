@@ -88,7 +88,10 @@ export function computeLayout(d: Derived, root: string): LayoutResult {
     });
     return { top, bot };
   };
+  const placed = new Set<string>();
   const place = (a: Appearance, y: number) => {
+    if (placed.has(a.key)) return;
+    placed.add(a.key);
     a.y = y; a.x = a.depth * COL_W;
     for (const k of a.parentKeys) place(apps.get(k)!, y + offsets.get(k)!);
   };
