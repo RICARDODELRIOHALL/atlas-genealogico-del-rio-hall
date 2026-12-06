@@ -2,7 +2,13 @@
 import type { Derived } from "./types";
 
 export const CARD_W = 410, CARD_H = 66, COL_W = 480;
+const WIDE_COLUMN_FROM_GEN = 19, WIDE_COL_W = 640;
 const TIGHT = 6, GAP = 18, G25_GAP = 48, G26_GAP = 64;
+const columnX = (depth: number) => {
+  const generation = depth + 1;
+  if (generation < WIDE_COLUMN_FROM_GEN) return depth * COL_W;
+  return (WIDE_COLUMN_FROM_GEN - 1) * COL_W + (generation - WIDE_COLUMN_FROM_GEN) * WIDE_COL_W;
+};
 export function personCardSize(name: string) {
   const text = name || "Sin nombre registrado";
   const width = Math.min(CARD_W, Math.max(250, Math.ceil(text.length * 8.2 + 28)));
@@ -97,7 +103,7 @@ export function computeLayout(d: Derived, root: string): LayoutResult {
   const place = (a: Appearance, y: number) => {
     if (placed.has(a.key)) return;
     placed.add(a.key);
-    a.y = y; a.x = a.depth * COL_W;
+    a.y = y; a.x = columnX(a.depth);
     for (const k of a.parentKeys) place(apps.get(k)!, y + offsets.get(k)!);
   };
   let cursor = 0; const pendingTop: number | null = null;
@@ -149,7 +155,7 @@ export function computeLayout(d: Derived, root: string): LayoutResult {
     const parentKeys = children[0].parentKeys;
     const ps = parentKeys.map((k) => apps.get(k)!);
     const ys = ps.map((p) => p.y);
-    unions.push({ key: `j${parentKeys.slice().sort().join("+")}`, x: (children[0].depth + 1) * COL_W - 34,
+    unions.push({ key: `j${parentKeys.slice().sort().join("+")}`, x: columnX(children[0].depth + 1) - 34,
       y: (Math.min(...ys) + Math.max(...ys)) / 2, childKeys: children.map((a) => a.key), parentKeys });
   }
   const cols = new Map<number, LayoutResult["columns"][number]>();
