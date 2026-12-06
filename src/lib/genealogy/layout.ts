@@ -216,8 +216,10 @@ export function computeLayout(d: Derived, root: string): LayoutResult {
   // in the next generation column as Henry's parents.
   const henry = byPerson.get("FS:9SS7-5BT")?.[0];
   const eleanor = byPerson.get("FS:9HD3-MC1")?.[0];
-  const kingJohn = byPerson.get("FS:LBYQ-Z26")?.[0];
-  const isabelle = byPerson.get("FS:MF7F-HQF")?.[0];
+  const kingJohnAppearances = byPerson.get("FS:LBYQ-Z26") ?? [];
+  const isabelleAppearances = byPerson.get("FS:MF7F-HQF") ?? [];
+  const kingJohn = kingJohnAppearances[kingJohnAppearances.length - 1];
+  const isabelle = isabelleAppearances[isabelleAppearances.length - 1];
   if (henry && eleanor && kingJohn && isabelle) {
     kingJohn.y = henry.y;
     isabelle.y = eleanor.y;
