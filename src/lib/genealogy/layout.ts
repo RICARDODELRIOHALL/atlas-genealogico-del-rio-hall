@@ -3,10 +3,16 @@ import type { Derived } from "./types";
 
 export const CARD_W = 410, CARD_H = 66, COL_W = 480;
 const WIDE_COLUMN_FROM_GEN = 19, WIDE_COL_W = 640;
-const TIGHT = 6, GAP = 18, G25_GAP = 48, G26_GAP = 64;
+const FAMILY_DETAIL_FROM_GEN = 23, FAMILY_DETAIL_COL_W = 900;
+const TIGHT = 6, GAP = 18, G25_GAP = 48, G26_GAP = 120;
 const columnX = (depth: number) => {
   const generation = depth + 1;
   if (generation < WIDE_COLUMN_FROM_GEN) return depth * COL_W;
+  if (generation >= FAMILY_DETAIL_FROM_GEN) {
+    return (WIDE_COLUMN_FROM_GEN - 1) * COL_W
+      + (FAMILY_DETAIL_FROM_GEN - WIDE_COLUMN_FROM_GEN) * WIDE_COL_W
+      + (generation - FAMILY_DETAIL_FROM_GEN) * FAMILY_DETAIL_COL_W;
+  }
   return (WIDE_COLUMN_FROM_GEN - 1) * COL_W + (generation - WIDE_COLUMN_FROM_GEN) * WIDE_COL_W;
 };
 export function personCardSize(name: string) {
@@ -71,6 +77,48 @@ export function computeLayout(d: Derived, root: string): LayoutResult {
   };
   const roots: Appearance[] = [];
   if (d.byId.has(root)) { const r = mk(root, 0, null, "main"); roots.push(r); expandBFS([r]); }
+
+  // Henry III and Eleanor share one visible couple across the uneven routes that
+  // reach their children. Keep their deepest appearance beside Edward and Edmund,
+  // and carry Henry's parent line forward so every generation still reads left to right.
+  const consolidatedParents = new Set(["FS:9SS7-5BT", "FS:9HD3-MC1"]);
+  const replacedAppearances = new Map<string, string>();
+  for (const personId of consolidatedParents) {
+    const appearances = byPerson.get(personId) ?? [];
+    if (appearances.length < 2) continue;
+    const canonical = appearances.reduce((best, current) =>
+      current.gen > best.gen || (current.gen === best.gen && best.isRef && !current.isRef) ? current : best,
+    );
+    const source = appearances.find((a) => !a.isRef && a.parentKeys.length) ?? appearances.find((a) => !a.isRef) ?? canonical;
+    const generationShift = canonical.depth - source.depth;
+    if (!canonical.parentKeys.length) canonical.parentKeys = [...source.parentKeys];
+    canonical.isRef = false;
+    for (const appearance of appearances) {
+      if (appearance === canonical) continue;
+      replacedAppearances.set(appearance.key, canonical.key);
+      apps.delete(appearance.key);
+    }
+    byPerson.set(personId, [canonical]);
+
+    // Ancestors attached to the earlier occurrence move with the sole couple card.
+    const moved = new Set<string>();
+    const shiftAncestors = (key: string) => {
+      if (moved.has(key)) return;
+      moved.add(key);
+      const ancestor = apps.get(key);
+      if (!ancestor) return;
+      ancestor.depth += generationShift;
+      ancestor.gen = ancestor.depth + 1;
+      for (const parentKey of ancestor.parentKeys) shiftAncestors(parentKey);
+    };
+    for (const key of source.parentKeys) shiftAncestors(key);
+  }
+  if (replacedAppearances.size) {
+    for (const appearance of apps.values()) {
+      appearance.parentKeys = appearance.parentKeys.map((key) => replacedAppearances.get(key) ?? key);
+      if (appearance.childKey) appearance.childKey = replacedAppearances.get(appearance.childKey) ?? appearance.childKey;
+    }
+  }
 
   // Contornos (tipo Reingold–Tilford) por columna: parejas juntas salvo que sus ascendientes lo impidan
   type Contour = { top: number[]; bot: number[] };
@@ -145,19 +193,42 @@ export function computeLayout(d: Derived, root: string): LayoutResult {
     });
   }
 
+  // Place the single shared couple between their children and Henry's own parents.
+  // This balances the long but direct paths that converge on the same family.
+  const consolidatedCouple = ["FS:9SS7-5BT", "FS:9HD3-MC1"]
+    .map((id) => byPerson.get(id)?.[0])
+    .filter(Boolean) as Appearance[];
+  if (consolidatedCouple.length === 2) {
+    const coupleKeys = new Set(consolidatedCouple.map((person) => person.key));
+    const childCenters = [...apps.values()].filter((person) => person.parentKeys.some((key) => coupleKeys.has(key)));
+    const elderCenters = consolidatedCouple.flatMap((person) => person.parentKeys.map((key) => apps.get(key)).filter(Boolean) as Appearance[]);
+    const neighbors = [...childCenters, ...elderCenters];
+    if (neighbors.length) {
+      const centerY = neighbors.reduce((sum, person) => sum + person.y, 0) / neighbors.length;
+      const separation = (consolidatedCouple[0].height + consolidatedCouple[1].height) / 2 + G26_GAP;
+      consolidatedCouple[0].y = centerY - separation / 2;
+      consolidatedCouple[1].y = centerY + separation / 2;
+    }
+  }
+
   const list = [...apps.values()];
   const unions: LayoutResult["unions"] = [];
   const familyGroups = new Map<string, Appearance[]>();
   for (const a of list) if (a.parentKeys.length) {
     const parentKeys = [...a.parentKeys].sort();
-    const signature = parentKeys.join("|");
+    const signature = `${parentKeys.join("|")}@G${a.gen}`;
     (familyGroups.get(signature) ?? familyGroups.set(signature, []).get(signature)!).push(a);
   }
   for (const children of familyGroups.values()) {
     const parentKeys = children[0].parentKeys;
     const ps = parentKeys.map((k) => apps.get(k)!);
-    const ys = ps.map((p) => p.y);
-    unions.push({ key: `j${parentKeys.slice().sort().join("+")}`, x: columnX(children[0].depth + 1) - 34,
+    const members = [...ps, ...children];
+    const ys = members.map((member) => member.y);
+    const childRight = Math.max(...children.map((child) => child.x + child.width));
+    const parentLeft = Math.min(...ps.map((parent) => parent.x));
+    const nominalX = columnX(children[0].depth + 1) - 34;
+    const x = childRight < parentLeft ? Math.max(childRight + 18, Math.min(nominalX, parentLeft - 18)) : nominalX;
+    unions.push({ key: `j${parentKeys.slice().sort().join("+")}@G${children[0].gen}`, x,
       y: (Math.min(...ys) + Math.max(...ys)) / 2, childKeys: children.map((a) => a.key), parentKeys });
   }
   const cols = new Map<number, LayoutResult["columns"][number]>();
@@ -172,4 +243,5 @@ export function computeLayout(d: Derived, root: string): LayoutResult {
     bounds: { minX: Math.min(...xs), minY: Math.min(...ys) - CARD_H, maxX: Math.max(...list.map((a) => a.x + a.width)), maxY: Math.max(...ys) + CARD_H },
   };
 }
+
 
