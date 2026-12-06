@@ -27,7 +27,8 @@ function orderedParents(d: Derived, id: string) {
     const s = d.byId.get(pid)!.sex;
     return role === "padre" || (!role && s === "M") ? 0 : role === "madre" || (!role && s === "F") ? 1 : 2;
   };
-  return ls.sort((a, b) => rank(a.parent, a.role) - rank(b.parent, b.role)).map((l) => l.parent);
+  const parents = ls.sort((a, b) => rank(a.parent, a.role) - rank(b.parent, b.role)).map((l) => l.parent);
+  return [...new Set(parents)];
 }
 
 export function computeLayout(d: Derived, root: string): LayoutResult {
@@ -36,11 +37,13 @@ export function computeLayout(d: Derived, root: string): LayoutResult {
   const expanded = new Set<string>();
   const singleCardIds = new Set(["FS:9SS7-5BT"]);
   const singleCards = new Map<string, Appearance>();
+  const generation20Cards = new Map<string, Appearance>();
   let seq = 0;
   const mk = (pid: string, depth: number, child: string | null, group: Appearance["group"]) => {
     const size = personCardSize(d.byId.get(pid)?.name ?? "");
     const a: Appearance = { key: `a${seq++}`, personId: pid, gen: depth + 1, depth, isRef: false, childKey: child, parentKeys: [], x: 0, y: 0, ...size, group };
     if (singleCardIds.has(pid) && !singleCards.has(pid)) singleCards.set(pid, a);
+    if (a.gen === 20 && !generation20Cards.has(pid)) generation20Cards.set(pid, a);
     apps.set(a.key, a); (byPerson.get(pid) ?? byPerson.set(pid, []).get(pid)!).push(a); return a;
   };
   const expandBFS = (start: Appearance[]) => {
@@ -51,7 +54,9 @@ export function computeLayout(d: Derived, root: string): LayoutResult {
       expanded.add(a.personId);
       for (const p of orderedParents(d, a.personId)) {
         const canonical = singleCardIds.has(p) ? singleCards.get(p) : undefined;
-        if (canonical) { a.parentKeys.push(canonical.key); continue; }
+        const sameGeneration = a.depth + 2 === 20 ? generation20Cards.get(p) : undefined;
+        const shared = canonical ?? sameGeneration;
+        if (shared) { a.parentKeys.push(shared.key); continue; }
         const pa = mk(p, a.depth + 1, a.key, a.group); a.parentKeys.push(pa.key); q.push(pa);
       }
     }
