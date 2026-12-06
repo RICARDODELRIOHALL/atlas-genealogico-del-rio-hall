@@ -1,0 +1,111 @@
+{
+  "title": "Ruta Del Río Hall: K1T8-KNZ + LYCD-LZ8 hasta 9SS7-5BT + 9HD3-MC1",
+  "source": "FamilySearch, vista horizontal abierta para LKRN-S2X",
+  "status": "Una ruta confirmada en el árbol visible; no se encontró una ruta alterna hasta la pareja focal.",
+  "focalCouple": [
+    "LYCD-LZ8",
+    "K1T8-KNZ"
+  ],
+  "targetCouple": [
+    "9SS7-5BT",
+    "9HD3-MC1"
+  ],
+  "routeFromFocalToTarget": [
+    {
+      "couple": [
+        "LYCD-LZ8",
+        "K1T8-KNZ"
+      ],
+      "relation": "pareja focal"
+    },
+    {
+      "couple": [
+        "MM7K-16D",
+        "L8RF-C7D"
+      ],
+      "relation": "progenitores de LYCD-LZ8"
+    },
+    {
+      "couple": [
+        "G9NL-G29",
+        "L2ND-F7P"
+      ],
+      "relation": "progenitores de MM7K-16D"
+    },
+    {
+      "couple": [
+        "L8RF-C4Z",
+        "LBKH-HMF"
+      ],
+      "relation": "progenitores de G9NL-G29"
+    },
+    {
+      "couple": [
+        "9SS7-5BT",
+        "9HD3-MC1"
+      ],
+      "relation": "progenitores de LBKH-HMF"
+    }
+  ],
+  "people": [
+    {
+      "id": "LBKH-HMF",
+      "name": "Margaret Plantagenet d'Angleterre",
+      "sex": "F",
+      "birth": "1240",
+      "death": "1275"
+    },
+    {
+      "id": "L8RF-C4Z",
+      "name": "Sir Henry Trafford III",
+      "sex": "M",
+      "birth": "1236",
+      "death": "1334"
+    },
+    {
+      "id": "G9NL-G29",
+      "name": "John de Trafford",
+      "sex": "M",
+      "birth": "1264",
+      "death": "1324"
+    },
+    {
+      "id": "L2ND-F7P",
+      "name": "Elizabeth De Ashton",
+      "sex": "F",
+      "birth": "1268",
+      "death": "1313"
+    }
+  ],
+  "parentRelationships": [
+    {
+      "child": "LBKH-HMF",
+      "parents": [
+        "9SS7-5BT",
+        "9HD3-MC1"
+      ]
+    },
+    {
+      "child": "G9NL-G29",
+      "parents": [
+        "L8RF-C4Z",
+        "LBKH-HMF"
+      ]
+    },
+    {
+      "child": "MM7K-16D",
+      "parents": [
+        "G9NL-G29",
+        "L2ND-F7P"
+      ]
+    },
+    {
+      "child": "LYCD-LZ8",
+      "parents": [
+        "MM7K-16D",
+        "L8RF-C7D"
+      ]
+    }
+  ],
+  "limitation": "Los vínculos se transcriben del Árbol Familiar colaborativo de FamilySearch y no equivalen a verificación independiente en documentos originales. La ficha LCRM-YBW (Margaret of England, reina consorte de Escocia) aparece como persona distinta y no conduce a la pareja focal en la ruta visible."
+}

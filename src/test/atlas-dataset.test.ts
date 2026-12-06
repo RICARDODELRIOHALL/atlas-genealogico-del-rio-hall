@@ -20,8 +20,8 @@ describe("Generated genealogy application", () => {
     const mod = await import("@/data/atlas.json");
     expect(ds).toEqual(structuredClone((mod.default ?? mod) as unknown));
     expect(ds.persons.map((person) => person.id)).toContain(ds.meta.root);
-    expect(ds.persons).toHaveLength(2954);
-    expect(ds.links).toHaveLength(6400);
+    expect(ds.persons).toHaveLength(2958);
+    expect(ds.links).toHaveLength(6406);
     expect(ds.unions).toHaveLength(737);
   });
 
