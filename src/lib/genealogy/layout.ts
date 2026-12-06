@@ -225,13 +225,20 @@ export function computeLayout(d: Derived, root: string): LayoutResult {
     isabelle.y = eleanor.y;
     const kingJohnParents = kingJohn.parentKeys.map((key) => apps.get(key)).filter(Boolean) as Appearance[];
     const eleanorOfAquitaine = kingJohnParents.find((parent) => parent.personId === "FS:9C8T-V1R");
-    if (eleanorOfAquitaine) eleanorOfAquitaine.y = kingJohn.y;
     const henryII = kingJohnParents.find((parent) => parent.personId === "FS:LYD7-TB9");
     if (henryII) {
       henryII.y = kingJohn.y;
+      if (eleanorOfAquitaine) {
+        const separation = (henryII.height + eleanorOfAquitaine.height) / 2 + G26_GAP;
+        eleanorOfAquitaine.y = henryII.y + separation;
+      }
       const henryIIParents = henryII.parentKeys.map((key) => apps.get(key)).filter(Boolean) as Appearance[];
-      for (const parent of henryIIParents) {
-        if (["FS:9CW3-3SK", "FS:9HBT-X6S"].includes(parent.personId)) parent.y = kingJohn.y;
+      const matilda = henryIIParents.find((parent) => parent.personId === "FS:9CW3-3SK");
+      const geoffrey = henryIIParents.find((parent) => parent.personId === "FS:9HBT-X6S");
+      if (matilda && geoffrey) {
+        geoffrey.y = kingJohn.y;
+        const separation = (geoffrey.height + matilda.height) / 2 + G26_GAP;
+        matilda.y = geoffrey.y + separation;
       }
     }
   }
