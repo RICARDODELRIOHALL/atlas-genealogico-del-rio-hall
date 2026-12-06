@@ -5,6 +5,7 @@ export const CARD_W = 410, CARD_H = 66, COL_W = 480;
 const WIDE_COLUMN_FROM_GEN = 19, WIDE_COL_W = 640;
 const FAMILY_DETAIL_FROM_GEN = 23, FAMILY_DETAIL_COL_W = 900;
 const TIGHT = 6, GAP = 18, G25_GAP = 48, G26_GAP = 120;
+const MAX_VISIBLE_GENERATION = 27;
 const columnX = (depth: number) => {
   const generation = depth + 1;
   if (generation < WIDE_COLUMN_FROM_GEN) return depth * COL_W;
@@ -243,7 +244,14 @@ export function computeLayout(d: Derived, root: string): LayoutResult {
     }
   }
 
-  const list = [...apps.values()];
+  // Keep source relationships intact, but temporarily stop the visible tree at G27.
+  const list = [...apps.values()].filter((appearance) => appearance.gen <= MAX_VISIBLE_GENERATION);
+  const visibleKeys = new Set(list.map((appearance) => appearance.key));
+  const visibleByPerson = new Map<string, Appearance[]>();
+  for (const appearance of list) {
+    appearance.parentKeys = appearance.parentKeys.filter((key) => visibleKeys.has(key));
+    (visibleByPerson.get(appearance.personId) ?? visibleByPerson.set(appearance.personId, []).get(appearance.personId)!).push(appearance);
+  }
   const unions: LayoutResult["unions"] = [];
   const familyGroups = new Map<string, Appearance[]>();
   for (const a of list) if (a.parentKeys.length) {
@@ -271,7 +279,7 @@ export function computeLayout(d: Derived, root: string): LayoutResult {
   }
   const xs = list.length ? list.map((a) => a.x) : [0], ys = list.length ? list.map((a) => a.y) : [0];
   return {
-    apps: list, byPerson, unions, columns: [...cols.values()].sort((a, b) => a.gen - b.gen), pendingTop,
+    apps: list, byPerson: visibleByPerson, unions, columns: [...cols.values()].sort((a, b) => a.gen - b.gen), pendingTop,
     bounds: { minX: Math.min(...xs), minY: Math.min(...ys) - CARD_H, maxX: Math.max(...list.map((a) => a.x + a.width)), maxY: Math.max(...ys) + CARD_H },
   };
 }
