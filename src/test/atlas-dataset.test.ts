@@ -20,9 +20,9 @@ describe("Generated genealogy application", () => {
     const mod = await import("@/data/atlas.json");
     expect(ds).toEqual(structuredClone((mod.default ?? mod) as unknown));
     expect(ds.persons.map((person) => person.id)).toContain(ds.meta.root);
-    expect(ds.persons).toHaveLength(2963);
-    expect(ds.links).toHaveLength(6410);
-    expect(ds.unions).toHaveLength(740);
+    expect(ds.persons).toHaveLength(2967);
+    expect(ds.links).toHaveLength(6414);
+    expect(ds.unions).toHaveLength(742);
   });
 
   it("includes the two user-authorized siblings and links them to I1's recorded parents", async () => {
@@ -76,7 +76,7 @@ describe("Generated genealogy application", () => {
     const ds = await seedDataset();
     const fsIds = new Set(ds.persons.map((person) => person.fsId));
     const branchIds = [
-      "L8BX-ZHN", "MF6V-C69", "LBGD-P8S", "LTDJ-X1W", "LD91-3K9", "L8BX-895", "93C9-SDV", "LT5N-7F7", "937J-D9D", "LTKH-4FN", "PN5T-Y34", "LB1S-5V6", "K24L-MWK", "LR4Q-118", "LD91-Q66", "LD91-Q6J", "L7TR-TVZ", "L41W-5SK", "LYWX-CBR", "9CQX-DXX", "9SS7-5BT", "9HD3-MC1", "KPQC-HMQ", "G8KF-LGX", "LHV5-DYD", "LHWW-QBM", "9CQ1-X4J", "LD93-WKS", "LZ1V-JW1", "99VV-GRX", "LYCD-LZ8", "K1T8-KNZ", "MM7K-16D", "L8RF-C7D", "G9NL-G29", "L2ND-F7P", "L8RF-C4Z", "LBKH-HMF", "9WZT-R79", "LYGH-DVF", "9HB6-J38",
+      "L8BX-ZHN", "MF6V-C69", "LBGD-P8S", "LTDJ-X1W", "LD91-3K9", "L8BX-895", "93C9-SDV", "LT5N-7F7", "937J-D9D", "LTKH-4FN", "PN5T-Y34", "LB1S-5V6", "K24L-MWK", "LR4Q-118", "LD91-Q66", "LD91-Q6J", "L7TR-TVZ", "L41W-5SK", "LYWX-CBR", "9CQX-DXX", "9SS7-5BT", "9HD3-MC1", "KPQC-HMQ", "G8KF-LGX", "LHV5-DYD", "LHWW-QBM", "9CQ1-X4J", "LD93-WKS", "LZ1V-JW1", "99VV-GRX", "LYCD-LZ8", "K1T8-KNZ", "MM7K-16D", "L8RF-C7D", "G9NL-G29", "L2ND-F7P", "L8RF-C4Z", "LBKH-HMF", "9WZT-R79", "LYGH-DVF", "9HB6-J38", "9HBT-X6S", "9CW3-3SK", "LYD7-TB9", "9C8T-V1R", "LBYQ-Z26", "MF7F-HQF",
     ];
     expect(branchIds.every((id) => fsIds.has(id))).toBe(true);
     expect(ds.meta.sources.filter((source) => source.id.startsWith("familysearch-branch:")).map((source) => source.file)).toEqual([
@@ -85,9 +85,10 @@ describe("Generated genealogy application", () => {
       "work/ruta_K1T8-KNZ_LYCD-LZ8_a_9SS7-5BT.json",
       "work/ancestros_comunes_LYWX-CBR_9SS7-5BT.json",
       "work/correccion_parentesco_EdwardI_MargaretBrotherton.json",
+      "work/ruta_Geoffrey_Matilda_a_EdwardI.json",
     ]);
-    expect(ds.links.filter((link) => link.originals?.some((original) => original.source.startsWith("familysearch-branch:"))).length).toBe(44);
-    expect(ds.unions?.filter((union) => union.originalRecords?.some((original) => original.source.startsWith("familysearch-branch:"))).length).toBe(18);
+    expect(ds.links.filter((link) => link.originals?.some((original) => original.source.startsWith("familysearch-branch:"))).length).toBe(48);
+    expect(ds.unions?.filter((union) => union.originalRecords?.some((original) => original.source.startsWith("familysearch-branch:"))).length).toBe(20);
   });
 
   it("derives and lays out the generated tree without errors", async () => {
