@@ -65,16 +65,17 @@ export function prepareBundledUpdate(current: Dataset, bundled: Dataset): { data
   const applied = new Set(current.meta.appliedUpdates ?? []);
   const pending = (bundled.meta.appliedUpdates ?? []).filter((marker) => !applied.has(marker));
   if (!pending.length) return { dataset: current, backupKey: null };
-  const source = pending.includes("lancaster:27C2-YFT-L7TR-TVZ:20261208")
-    ? preserveLocalLancasterIds(current, bundled)
-    : bundled;
+  const knownIds = [
+    ...(pending.includes("lancaster:27C2-YFT-L7TR-TVZ:20261208") ? ["27C2-YFT", "LZRW-BB8", "GX4Q-SVR", "GL7C-3XX"] : []),
+    ...(pending.includes("artois:L41W-5SK-LZPK-PLF:20261208") ? ["L41W-5SK", "9HPG-8RZ", "99N6-RF5", "LZPK-PLF", "9HK3-SWC", "KZ99-JQG"] : []),
+  ];
+  const source = preserveLocalFamilySearchIds(current, bundled, knownIds);
   const dataset = merge(current, source, "actualizacion-atlas-incluido", "atlas.json").ds;
   return { dataset, backupKey: `backup:antes-de-actualizacion:${pending.join("|")}` };
 }
 
 /** Respeta fichas locales de la misma persona identificadas de forma única por FamilySearch. */
-function preserveLocalLancasterIds(current: Dataset, bundled: Dataset): Dataset {
-  const ids = ["27C2-YFT", "LZRW-BB8", "GX4Q-SVR", "GL7C-3XX"];
+function preserveLocalFamilySearchIds(current: Dataset, bundled: Dataset, ids: string[]): Dataset {
   const mapping = new Map<string, string>();
   for (const fsId of ids) {
     const id = `FS:${fsId}`;

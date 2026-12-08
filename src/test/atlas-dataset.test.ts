@@ -20,9 +20,9 @@ describe("Generated genealogy application", () => {
     const mod = await import("@/data/atlas.json");
     expect(ds).toEqual(structuredClone((mod.default ?? mod) as unknown));
     expect(ds.persons.map((person) => person.id)).toContain(ds.meta.root);
-    expect(ds.persons).toHaveLength(2971);
-    expect(ds.links).toHaveLength(6416);
-    expect(ds.unions).toHaveLength(745);
+    expect(ds.persons).toHaveLength(2976);
+    expect(ds.links).toHaveLength(6420);
+    expect(ds.unions).toHaveLength(748);
   });
 
   it("includes the two user-authorized siblings and links them to I1's recorded parents", async () => {
@@ -113,6 +113,26 @@ describe("Generated genealogy application", () => {
     expect(layout.byPerson.has(id("L7TR-TVZ"))).toBe(true);
     expect(ds.meta.appliedUpdates).toContain("lancaster:27C2-YFT-L7TR-TVZ:20261208");
     expect(ds.issues.some((issue) => issue.ids.includes(id("27C2-YFT")) && issue.msg.includes("99QP-2HS"))).toBe(true);
+  });
+
+  it("renders the connected Artois ancestry in the default atlas", async () => {
+    const ds = await seedDataset();
+    const derived = derive(ds);
+    const layout = computeLayout(derived, ds.meta.root);
+    const route = ["FS:L41W-5SK", "FS:9HPG-8RZ", "FS:LZPK-PLF"];
+    expect(findPath(derived, route[0]!, route[2]!)).toEqual(route);
+    const parentsOf = (id: string) => (derived.parents.get(id) ?? []).map((link) => link.parent).sort();
+    expect(parentsOf(route[0]!)).toEqual(["FS:99N6-RF5", "FS:9HPG-8RZ"]);
+    expect(parentsOf(route[1]!)).toEqual(["FS:9HK3-SWC", "FS:LZPK-PLF"]);
+    for (const id of [...route, "FS:99N6-RF5", "FS:9HK3-SWC"]) expect(layout.byPerson.has(id), id).toBe(true);
+    const nodes = new Map(layout.apps.map((card) => [card.key, card]));
+    const branchIsDrawn = (layout.byPerson.get(route[0]!) ?? []).some((blanche) =>
+      blanche.parentKeys.some((key) => nodes.get(key)?.personId === route[1] &&
+        nodes.get(key)?.parentKeys.some((parent) => nodes.get(parent)?.personId === route[2])));
+    expect(branchIsDrawn).toBe(true);
+    for (const spouse of ["FS:KZ99-JQG", "FS:L7TR-TVZ"]) {
+      expect(derived.unionOf.get(route[0]!)?.some((u) => [u.a,u.b].includes(spouse))).toBe(true);
+    }
   });
 
   it("derives and lays out the generated tree without errors", async () => {
