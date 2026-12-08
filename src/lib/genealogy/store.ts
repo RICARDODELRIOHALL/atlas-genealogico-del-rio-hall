@@ -65,8 +65,34 @@ export function prepareBundledUpdate(current: Dataset, bundled: Dataset): { data
   const applied = new Set(current.meta.appliedUpdates ?? []);
   const pending = (bundled.meta.appliedUpdates ?? []).filter((marker) => !applied.has(marker));
   if (!pending.length) return { dataset: current, backupKey: null };
-  const dataset = merge(current, bundled, "actualizacion-atlas-incluido", "atlas.json").ds;
+  const source = pending.includes("lancaster:27C2-YFT-L7TR-TVZ:20261208")
+    ? preserveLocalLancasterIds(current, bundled)
+    : bundled;
+  const dataset = merge(current, source, "actualizacion-atlas-incluido", "atlas.json").ds;
   return { dataset, backupKey: `backup:antes-de-actualizacion:${pending.join("|")}` };
+}
+
+/** Respeta fichas locales de la misma persona identificadas de forma única por FamilySearch. */
+function preserveLocalLancasterIds(current: Dataset, bundled: Dataset): Dataset {
+  const ids = ["27C2-YFT", "LZRW-BB8", "GX4Q-SVR", "GL7C-3XX"];
+  const mapping = new Map<string, string>();
+  for (const fsId of ids) {
+    const id = `FS:${fsId}`;
+    if (current.persons.some((person) => person.id === id)) continue;
+    const matches = current.persons.filter((person) => person.fsId === fsId);
+    const local = matches[0];
+    if (matches.length === 1 && local && !bundled.persons.some((person) => person.id === local.id)) {
+      mapping.set(id, local.id);
+    }
+  }
+  if (!mapping.size) return bundled;
+  const mapped = structuredClone(bundled);
+  const remap = (id: string) => mapping.get(id) ?? id;
+  for (const p of mapped.persons) p.id = remap(p.id);
+  for (const l of [...mapped.links, ...mapped.pendingRefs]) { l.child = remap(l.child); l.parent = remap(l.parent); }
+  for (const u of mapped.unions ?? []) { u.a = remap(u.a); u.b = remap(u.b); }
+  for (const issue of mapped.issues) issue.ids = issue.ids.map(remap);
+  return mapped;
 }
 
 export async function seedDataset(): Promise<Dataset> {

@@ -20,9 +20,9 @@ describe("Generated genealogy application", () => {
     const mod = await import("@/data/atlas.json");
     expect(ds).toEqual(structuredClone((mod.default ?? mod) as unknown));
     expect(ds.persons.map((person) => person.id)).toContain(ds.meta.root);
-    expect(ds.persons).toHaveLength(2967);
-    expect(ds.links).toHaveLength(6414);
-    expect(ds.unions).toHaveLength(742);
+    expect(ds.persons).toHaveLength(2971);
+    expect(ds.links).toHaveLength(6416);
+    expect(ds.unions).toHaveLength(745);
   });
 
   it("includes the two user-authorized siblings and links them to I1's recorded parents", async () => {
@@ -47,6 +47,10 @@ describe("Generated genealogy application", () => {
     for (const link of ds.links) {
       (adjacent.get(link.child) ?? adjacent.set(link.child, new Set()).get(link.child)!).add(link.parent);
       (adjacent.get(link.parent) ?? adjacent.set(link.parent, new Set()).get(link.parent)!).add(link.child);
+    }
+    for (const union of ds.unions ?? []) {
+      (adjacent.get(union.a) ?? adjacent.set(union.a, new Set()).get(union.a)!).add(union.b);
+      (adjacent.get(union.b) ?? adjacent.set(union.b, new Set()).get(union.b)!).add(union.a);
     }
     const seen = new Set<string>([ds.meta.root]);
     const queue = [ds.meta.root];
@@ -89,6 +93,26 @@ describe("Generated genealogy application", () => {
     ]);
     expect(ds.links.filter((link) => link.originals?.some((original) => original.source.startsWith("familysearch-branch:"))).length).toBe(48);
     expect(ds.unions?.filter((union) => union.originalRecords?.some((original) => original.source.startsWith("familysearch-branch:"))).length).toBe(20);
+  });
+
+  it("connects Maud to her parents and grandfather and preserves corroborated couples", async () => {
+    const ds = await seedDataset();
+    const byFs = new Map(ds.persons.map((p) => [p.fsId, p.id]));
+    const id = (fsId: string) => byFs.get(fsId)!;
+    const derived = derive(ds);
+    const parents = (fsId: string) => (derived.parents.get(id(fsId)) ?? []).map((link) => link.parent).sort();
+    expect(parents("27C2-YFT")).toEqual([id("LD91-Q66"), id("LD91-Q6J")].sort());
+    expect(parents("LD91-Q66")).toEqual([id("L7TR-TVZ"), id("L41W-5SK")].sort());
+    expect(parents("L7TR-TVZ")).toEqual([id("9SS7-5BT"), id("9HD3-MC1")].sort());
+    const partners = (fsId: string) => (derived.unionOf.get(id(fsId)) ?? []).map((u) => u.a === id(fsId) ? u.b : u.a).sort();
+    expect(partners("27C2-YFT")).toEqual([id("LZRW-BB8"), id("GX4Q-SVR")].sort());
+    expect(partners("LD91-Q66")).toEqual([id("LD91-Q6J")]);
+    expect(partners("L7TR-TVZ")).toContain(id("GL7C-3XX"));
+    expect(findPath(derived, id("27C2-YFT"), id("L7TR-TVZ"))).toEqual([id("27C2-YFT"), id("LD91-Q66"), id("L7TR-TVZ")]);
+    const layout = computeLayout(derived, id("27C2-YFT"));
+    expect(layout.byPerson.has(id("L7TR-TVZ"))).toBe(true);
+    expect(ds.meta.appliedUpdates).toContain("lancaster:27C2-YFT-L7TR-TVZ:20261208");
+    expect(ds.issues.some((issue) => issue.ids.includes(id("27C2-YFT")) && issue.msg.includes("99QP-2HS"))).toBe(true);
   });
 
   it("derives and lays out the generated tree without errors", async () => {
