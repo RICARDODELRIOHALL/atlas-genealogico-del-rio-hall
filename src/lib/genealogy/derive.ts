@@ -191,3 +191,21 @@ export function fitzAlanLancasterRoute(d: Derived, start: string): { id: string;
   const labels = ["", "Esposa", "Hermano", "Esposa", "Padre"];
   return ids.slice(startAt).map((id, index) => ({ id, label: index ? labels[index + startAt] : "" }));
 }
+
+export const LANCASTER_HYPOTHESIS = "familysearch-hypothesis:MBL5-9Y3-LD91-Q66:20261208";
+
+/** Candidata sólo para la visualización. Nunca se inserta en el árbol probado. */
+export function lancasterHypothesis(d: Derived, updates: readonly string[] = []) {
+  if (!updates.includes(LANCASTER_HYPOTHESIS)) return null;
+  const ids = ["9HXR-6BT", "MBL5-9Y3", "99QP-2HS", "27C2-YFT", "LD91-Q66"].map((fsId) => {
+    const matches = [...d.byId.values()].filter((p) => p.fsId === fsId);
+    return matches.length === 1 ? matches[0]?.id : undefined;
+  });
+  const [aline, roger, father, maud, henry] = ids;
+  if (!aline || !roger || !father || !maud || !henry) return null;
+  if (!(d.unionOf.get(roger) ?? []).some((u) => [u.a, u.b].includes(aline))) return null;
+  if (!(d.parents.get(roger) ?? []).some((l) => l.parent === father)) return null;
+  if (!(d.parents.get(maud) ?? []).some((l) => l.parent === henry)) return null;
+  if (ancestorsOf(d, maud).has(roger)) return null;
+  return { aline, roger, father, maud, henry };
+}

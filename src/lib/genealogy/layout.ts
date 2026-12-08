@@ -44,7 +44,7 @@ function orderedParents(d: Derived, id: string) {
   return [...new Set(parents)];
 }
 
-export function computeLayout(d: Derived, root: string): LayoutResult {
+export function computeLayout(d: Derived, root: string, hypothesis?: { roger: string; maud: string } | null): LayoutResult {
   const apps = new Map<string, Appearance>();
   const byPerson = new Map<string, Appearance[]>();
   const expanded = new Set<string>();
@@ -68,7 +68,9 @@ export function computeLayout(d: Derived, root: string): LayoutResult {
       const a = q.shift()!;
       if (expanded.has(a.personId)) { a.isRef = true; continue; }
       expanded.add(a.personId);
-      for (const p of orderedParents(d, a.personId)) {
+      const parentIds = orderedParents(d, a.personId);
+      if (hypothesis?.roger === a.personId && !parentIds.includes(hypothesis.maud)) parentIds.push(hypothesis.maud);
+      for (const p of parentIds) {
         const parentGeneration = a.depth + 2;
         const sameGeneration = deduplicatedGenerations.has(parentGeneration) ? generationCards.get(parentGeneration)?.get(p) : undefined;
         if (sameGeneration) { a.parentKeys.push(sameGeneration.key); continue; }

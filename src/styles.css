@@ -165,3 +165,5 @@
 [data-zoom="far"] .blabel > span { visibility: visible; }
 .union-dot { width: 8px; height: 8px; border-radius: 999px; background: var(--connector); }
 
+
+.atlas-flow .react-flow__edge.hypothesis .react-flow__edge-path { stroke: #fbbf24; stroke-width: 3; stroke-dasharray: 9 6; }

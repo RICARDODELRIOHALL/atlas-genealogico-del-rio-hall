@@ -5,7 +5,7 @@ import "@xyflow/react/dist/style.css";
 import { toast } from "sonner";
 import { Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { derive, ancestorsOf, descendantsOf, findPath } from "@/lib/genealogy/derive";
+import { derive, ancestorsOf, descendantsOf, findPath, lancasterHypothesis } from "@/lib/genealogy/derive";
 import { computeLayout, CARD_H, CARD_W } from "@/lib/genealogy/layout";
 import { loadDataset, prepareBundledUpdate, saveDataset, saveDatasetWithBackup, seedDataset } from "@/lib/genealogy/store";
 import { merge as mergeDataset } from "@/lib/genealogy/importer";
@@ -73,7 +73,8 @@ export default function AtlasApp() {
 function Atlas({ ds, setDs }: { ds: Dataset; setDs: (d: Dataset) => Promise<void> }) {
   const rf = useReactFlow();
   const d = useMemo(() => derive(ds), [ds]);
-  const layout = useMemo(() => computeLayout(d, ds.meta.root), [d, ds.meta.root]);
+  const hypothesis = useMemo(() => lancasterHypothesis(d, ds.meta.appliedUpdates), [d, ds.meta.appliedUpdates]);
+  const layout = useMemo(() => computeLayout(d, ds.meta.root, hypothesis), [d, ds.meta.root, hypothesis]);
   const [selected, setSelected] = useState<string | null>(null);
   const [selApp, setSelApp] = useState<string | null>(null);
   const [mode, setMode] = useState<Mode>({ kind: "none" });
@@ -120,14 +121,19 @@ function Atlas({ ds, setDs }: { ds: Dataset; setDs: (d: Dataset) => Promise<void
   }, [layout, d, appBranch, BRANCH_COLORS]);
   const baseEdges = useMemo<Edge[]>(() => {
     const e: Edge[] = [];
+    const people = new Map(layout.apps.map((a) => [a.key, a.personId]));
     for (const u of layout.unions) {
       for (const childKey of u.childKeys) e.push({ id: `e${u.key}-${childKey}`, source: childKey, target: u.key, type: "smoothstep", selectable: false, focusable: false });
       for (const p of u.parentKeys) {
-        e.push({ id: `e${u.key}-${p}`, source: u.key, target: p, type: "step", selectable: false, focusable: false });
+        const tentative = hypothesis && people.get(p) === hypothesis.maud &&
+          u.childKeys.some((key) => people.get(key) === hypothesis.roger);
+        e.push({ id: `e${u.key}-${p}`, source: u.key, target: p, type: "step", selectable: false, focusable: false,
+          ...(tentative ? { className: "hypothesis", label: "No confirmado", ariaLabel: "Vínculo no confirmado: Maud de Lancaster y Roger le Strange",
+            labelStyle: { fill: "#fbbf24", fontWeight: 700, fontSize: 15 }, labelBgStyle: { fill: "#1e1a14", fillOpacity: 0.96 } } : {}) });
       }
     }
     return e;
-  }, [layout]);
+  }, [layout, hypothesis]);
   const appPerson = useMemo(() => new Map(layout.apps.map((a) => [a.key, a.personId])), [layout]);
   const unionByKey = useMemo(() => new Map(layout.unions.map((u) => [u.key, u])), [layout]);
   const normalNodes = useMemo(() => baseNodes.map((n) => {
@@ -144,12 +150,12 @@ function Atlas({ ds, setDs }: { ds: Dataset; setDs: (d: Dataset) => Promise<void
   }), [baseNodes, hl, focusGraph, selected, selApp, hidden, appBranch, appPerson, unionByKey]);
   const nodes = normalNodes;
   const edges = useMemo(() => {
-    if (focusGraph) return baseEdges.map((edge) => focusGraph.edgeIds.has(edge.id) ? { ...edge, className: "hl" } : edge);
+    if (focusGraph) return baseEdges.map((edge) => focusGraph.edgeIds.has(edge.id) ? { ...edge, className: [edge.className, "hl"].filter(Boolean).join(" ") } : edge);
     if (!hl.size) return baseEdges;
     return baseEdges.map((e) => {
       const s = appPerson.get(e.source) ?? null, t = appPerson.get(e.target) ?? null;
       const ok = (x: string | null, key: string) => (x ? hl.has(x) : (() => { const u = unionByKey.get(key); return !!u && u.childKeys.some((childKey) => hl.has(appPerson.get(childKey)!)) && u.parentKeys.some((parentKey) => hl.has(appPerson.get(parentKey)!)); })());
-      return ok(s, e.source) && ok(t, e.target) ? { ...e, className: "hl" } : e;
+      return ok(s, e.source) && ok(t, e.target) ? { ...e, className: [e.className, "hl"].filter(Boolean).join(" ") } : e;
     });
   }, [baseEdges, hl, focusGraph, appPerson, unionByKey]);
   const visibleEdges = edges;
@@ -172,7 +178,10 @@ function Atlas({ ds, setDs }: { ds: Dataset; setDs: (d: Dataset) => Promise<void
     const parents = family?.parentKeys.map((key) => layout.apps.find((a) => a.key === key)).filter(Boolean) ?? [parent];
     const parentIds = parents.map((entry) => entry!.personId);
     const childName = d.byId.get(childId)?.name ?? childId;
-    const parentNames = parents.map((entry) => d.byId.get(entry!.personId)?.name ?? entry!.personId);
+    const parentNames = parents.map((entry) => {
+      const name = d.byId.get(entry!.personId)?.name ?? entry!.personId;
+      return hypothesis?.roger === childId && hypothesis.maud === entry!.personId ? name + " (no confirmado)" : name;
+    });
     const routeApps = [child];
     const seen = new Set([child.key]);
     let current = child;
@@ -214,7 +223,33 @@ function Atlas({ ds, setDs }: { ds: Dataset; setDs: (d: Dataset) => Promise<void
     const maxY = Math.max(...familyAndRoute.map((a) => a!.y + a!.height / 2)) + 70;
     rf.fitBounds({ x: minX, y: minY, width: maxX - minX, height: maxY - minY }, { duration: 850, padding: 0.1 });
     setSelected(null); setSelApp(null);
-  }, [layout, d, ds.meta.root, goTo, rf]);
+  }, [layout, d, ds.meta.root, goTo, rf, hypothesis]);
+  const showLancasterHypothesis = useCallback(() => {
+    if (!hypothesis) return;
+    const map = new Map(layout.apps.map((a) => [a.key, a]));
+    for (const roger of layout.byPerson.get(hypothesis.roger) ?? []) {
+      const couple = layout.unions.find((u) => u.childKeys.includes(roger.key) && u.parentKeys.some((k) => map.get(k)?.personId === hypothesis.maud));
+      const maud = couple?.parentKeys.map((k) => map.get(k)).find((n) => n?.personId === hypothesis.maud);
+      const grandparents = layout.unions.find((u) => maud && u.childKeys.includes(maud.key) && u.parentKeys.some((k) => map.get(k)?.personId === hypothesis.henry));
+      if (!couple || !maud || !grandparents) continue;
+      const descendants = layout.unions.find((u) => u.parentKeys.includes(roger.key) && u.parentKeys.some((k) => map.get(k)?.personId === hypothesis.aline));
+      const families = [couple, grandparents, ...(descendants ? [descendants] : [])];
+      const nodeKeys = new Set([roger.key, maud.key, ...families.flatMap((u) => u.parentKeys)]);
+      const edgeIds = new Set(families.flatMap((u) => [...u.parentKeys, ...u.childKeys.filter((key) => nodeKeys.has(key))].map((key) => `e${u.key}-${key}`)));
+      const cards = [...nodeKeys].map((key) => map.get(key)!);
+      const minX = Math.min(...cards.map((c) => c.x)) - 40;
+      const minY = Math.min(...cards.map((c) => c.y - c.height / 2)) - 45;
+      const maxX = Math.max(...cards.map((c) => c.x + c.width)) + 40;
+      const maxY = Math.max(...cards.map((c) => c.y + c.height / 2)) + 45;
+      setHidden(new Set());
+      setMode({ kind: "path", ids: cards.map((c) => c.personId), label: "Ruta de FamilySearch hasta Henry de Lancaster · vínculo materno no confirmado" });
+      setFocusGraph({ edgeIds, nodeKeys });
+      setSelected(null); setSelApp(null);
+      rf.fitBounds({ x: minX, y: minY, width: maxX - minX, height: maxY - minY }, { duration: 700, padding: 0.06 });
+      return;
+    }
+    toast.info("Esta ruta no está en el encuadre de la persona central actual.");
+  }, [hypothesis, layout, rf]);
   const fitAll = useCallback(() => rf.fitView({ duration: 900, padding: { top: "140px", bottom: "24px", left: "24px", right: "24px" }, minZoom: 0.005 }), [rf]);
   const goRoot = useCallback(() => goTo(ds.meta.root), [goTo, ds.meta.root]);
   const prevRoot = useRef(ds.meta.root);
@@ -275,7 +310,7 @@ function Atlas({ ds, setDs }: { ds: Dataset; setDs: (d: Dataset) => Promise<void
       {ds.persons.length === 0 && <EmptyState onImport={() => document.getElementById("atlas-import-input")?.click()} />}
       {selected && d.byId.has(selected) && (
         <PersonPanel d={d} id={selected} appCount={layout.byPerson.get(selected)?.length ?? 0} onClose={() => { setSelected(null); setSelApp(null); }}
-          goTo={goTo} actions={actions} pathFrom={pathFrom} setPathFrom={setPathFrom} appearanceKey={selApp} focusParentage={focusParentage} />
+          goTo={goTo} actions={actions} pathFrom={pathFrom} setPathFrom={setPathFrom} appearanceKey={selApp} focusParentage={focusParentage} hypothesis={hypothesis} showLancasterHypothesis={showLancasterHypothesis} />
       )}
     </div>
   );

@@ -10,9 +10,10 @@ import { useState } from "react";
 
 type Actions = { anc: (id: string) => void; desc: (id: string) => void; toRoot: (id: string) => void; path: (a: string, b: string) => string[] | null; setRoot?: (id: string) => void; rootId?: string };
 
-export function PersonPanel({ d, id, appCount, onClose, goTo, actions, pathFrom, setPathFrom, appearanceKey, focusParentage }: {
+export function PersonPanel({ d, id, appCount, onClose, goTo, actions, pathFrom, setPathFrom, appearanceKey, focusParentage, hypothesis, showLancasterHypothesis }: {
   d: Derived; id: string; appCount: number; onClose: () => void; goTo: (id: string) => void; actions: Actions;
   pathFrom: string | null; setPathFrom: (s: string | null) => void;
+  hypothesis?: { aline: string; roger: string; maud: string; henry: string } | null; showLancasterHypothesis?: () => void;
   appearanceKey: string | null; focusParentage: (childId: string, parentId: string, appearanceKey?: string | null) => void;
 }) {
   const p = d.byId.get(id)!;
@@ -74,6 +75,13 @@ export function PersonPanel({ d, id, appCount, onClose, goTo, actions, pathFrom,
               <Button size="sm" variant="outline" onClick={() => { setPathFrom(id); toast.info("Origen fijado. Selecciona otra persona y pulsa «Ruta desde…»."); }}><Flag className="mr-1 h-3.5 w-3.5" />Fijar como origen de ruta</Button>
             )}
           </div>
+          {hypothesis && [hypothesis.aline, hypothesis.roger, hypothesis.maud].includes(id) && (
+            <section className="rounded-md border border-amber-500/50 p-3">
+              <h3 className="mb-1 text-sm font-semibold text-gold">Ruta de FamilySearch hasta Henry</h3>
+              <p className="mb-2 text-xs text-muted-foreground">FamilySearch presenta a Maud de Lancaster como madre de Roger. El tramo punteado no está confirmado.</p>
+              <Button size="sm" variant="secondary" onClick={showLancasterHypothesis}>Ver en el árbol · No confirmado</Button>
+            </section>
+          )}
           {affinityRoute.length > 0 && (
             <section className="rounded-md border border-gold/40 p-3">
               <h3 className="mb-1 text-sm font-semibold text-gold">Ruta hasta Henry de Lancaster</h3>

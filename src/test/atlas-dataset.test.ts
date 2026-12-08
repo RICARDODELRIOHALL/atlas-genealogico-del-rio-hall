@@ -1,6 +1,6 @@
 import type { Dataset } from "@/lib/genealogy/types";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { derive, findPath, fitzAlanLancasterRoute } from "@/lib/genealogy/derive";
+import { derive, findPath, fitzAlanLancasterRoute, lancasterHypothesis } from "@/lib/genealogy/derive";
 import { computeLayout } from "@/lib/genealogy/layout";
 import { loadDataset, seedDataset, DB_NAME } from "@/lib/genealogy/store";
 import { ensureRoot, merge, parseJson, parseRows } from "@/lib/genealogy/importer";
@@ -172,6 +172,22 @@ describe("Generated genealogy application", () => {
     for (const id of ["I3321", "I3323", "FS:LY8C-LSL", "FS:LTF9-YV5", "FS:99QP-2HS", "FS:LD91-Q66"]) {
       expect(layout.byPerson.has(id), id).toBe(true);
     }
+  });
+
+  it("shows the Maud hypothesis on the diagram without adding it to confirmed parents", async () => {
+    const ds = await seedDataset();
+    const d = derive(ds);
+    const h = lancasterHypothesis(d, ds.meta.appliedUpdates)!;
+    expect(h).toMatchObject({ roger: "I3321", aline: "I3323", maud: "FS:27C2-YFT", henry: "FS:LD91-Q66" });
+    expect(d.parents.get(h.roger)?.map((p) => p.parent)).toEqual([h.father]);
+    expect(ds.links.some((l) => l.child === h.roger && l.parent === h.maud)).toBe(false);
+    const layout = computeLayout(d, ds.meta.root, h);
+    const cards = new Map(layout.apps.map((a) => [a.key, a]));
+    const family = layout.unions.find((u) => u.childKeys.some((k) => cards.get(k)?.personId === h.roger) &&
+      [h.father, h.maud].every((id) => u.parentKeys.some((k) => cards.get(k)?.personId === id)));
+    expect(family).toBeDefined();
+    const maudKey = family!.parentKeys.find((k) => cards.get(k)?.personId === h.maud);
+    expect(cards.get(maudKey!)?.parentKeys.some((k) => cards.get(k)?.personId === h.henry)).toBe(true);
   });
 
   it("derives and lays out the generated tree without errors", async () => {
