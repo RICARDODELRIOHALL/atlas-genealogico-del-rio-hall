@@ -13,6 +13,7 @@ import type { Dataset } from "@/lib/genealogy/types";
 import { APP_CONFIG } from "@/lib/app-config";
 import { nodeTypes, BRANCH_LABEL_W, BRANCH_LABEL_H, GEN_LABEL_H, type PersonNodeData } from "./nodes";
 import { PersonPanel } from "./PersonPanel";
+import { atlasEdgeTypes } from "./LateConnector";
 import { Toolbar } from "./Toolbar";
 
 const PALETTE = ["var(--branch-1)", "var(--branch-2)", "var(--branch-3)", "var(--branch-4)"];
@@ -132,7 +133,10 @@ function Atlas({ ds, setDs }: { ds: Dataset; setDs: (d: Dataset) => Promise<void
             labelStyle: { fill: "#fbbf24", fontWeight: 700, fontSize: 15 }, labelBgStyle: { fill: "#1e1a14", fillOpacity: 0.96 } } : {}) });
       }
     }
-    return e;
+    return e.map((edge) => {
+      const custom = layout.latePaths[edge.id];
+      return custom ? { ...edge, type: "lateConnector", data: { path: custom.path } } : edge;
+    });
   }, [layout, hypothesis]);
   const appPerson = useMemo(() => new Map(layout.apps.map((a) => [a.key, a.personId])), [layout]);
   const unionByKey = useMemo(() => new Map(layout.unions.map((u) => [u.key, u])), [layout]);
@@ -293,7 +297,7 @@ function Atlas({ ds, setDs }: { ds: Dataset; setDs: (d: Dataset) => Promise<void
     <div className="relative h-dvh w-full overflow-hidden bg-canvas" data-zoom={zoomLvl}>
       <ReactFlow
         className={`atlas-flow${hl.size ? " dimmed" : ""}`}
-        nodes={nodes} edges={visibleEdges} nodeTypes={nodeTypes}
+        nodes={nodes} edges={visibleEdges} nodeTypes={nodeTypes} edgeTypes={atlasEdgeTypes}
         onInit={onInit} onMove={onMove}
         onNodeClick={(_, n) => { if (n.type === "person") { const pid = (n.data as PersonNodeData).p.id; setFocusGraph(null); setMode({ kind: "none" }); setSelected(pid); setSelApp(appPerson.has(n.id) ? n.id : null); } }}
         onPaneClick={() => setSelApp(null)}

@@ -1,5 +1,6 @@
 // @ts-nocheck -- strict indexed-access checks relaxed for genealogy graph code
 import type { Derived } from "./types";
+import { routeLateFamilies } from "./late-connectors";
 
 export const CARD_W = 410, CARD_H = 66, COL_W = 480;
 const WIDE_COLUMN_FROM_GEN = 19, WIDE_COL_W = 640;
@@ -31,6 +32,7 @@ export interface LayoutResult {
   apps: Appearance[]; byPerson: Map<string, Appearance[]>;
   unions: { key: string; x: number; y: number; childKeys: string[]; parentKeys: string[] }[];
   columns: { gen: number; x: number; minY: number; maxY: number; count: number }[];
+  latePaths: ReturnType<typeof routeLateFamilies>;
   pendingTop: number | null; bounds: { minX: number; minY: number; maxX: number; maxY: number };
 }
 
@@ -282,6 +284,7 @@ export function computeLayout(d: Derived, root: string, hypothesis?: { roger: st
     unions.push({ key: `j${parentKeys.slice().sort().join("+")}@G${children[0].gen}`, x,
       y: (Math.min(...ys) + Math.max(...ys)) / 2, childKeys: children.map((a) => a.key), parentKeys });
   }
+  const latePaths = routeLateFamilies(list, unions);
   const cols = new Map<number, LayoutResult["columns"][number]>();
   for (const a of list) {
     if (a.group !== "main") continue;
@@ -290,7 +293,7 @@ export function computeLayout(d: Derived, root: string, hypothesis?: { roger: st
   }
   const xs = list.length ? list.map((a) => a.x) : [0], ys = list.length ? list.map((a) => a.y) : [0];
   return {
-    apps: list, byPerson: visibleByPerson, unions, columns: [...cols.values()].sort((a, b) => a.gen - b.gen), pendingTop,
+    apps: list, byPerson: visibleByPerson, unions, latePaths, columns: [...cols.values()].sort((a, b) => a.gen - b.gen), pendingTop,
     bounds: { minX: Math.min(...xs), minY: Math.min(...ys) - CARD_H, maxX: Math.max(...list.map((a) => a.x + a.width)), maxY: Math.max(...ys) + CARD_H },
   };
 }
