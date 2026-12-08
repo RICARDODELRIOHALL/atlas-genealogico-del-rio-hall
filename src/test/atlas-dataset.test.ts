@@ -1,6 +1,6 @@
 import type { Dataset } from "@/lib/genealogy/types";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { derive, findPath } from "@/lib/genealogy/derive";
+import { derive, findPath, fitzAlanLancasterRoute } from "@/lib/genealogy/derive";
 import { computeLayout } from "@/lib/genealogy/layout";
 import { loadDataset, seedDataset, DB_NAME } from "@/lib/genealogy/store";
 import { ensureRoot, merge, parseJson, parseRows } from "@/lib/genealogy/importer";
@@ -20,9 +20,9 @@ describe("Generated genealogy application", () => {
     const mod = await import("@/data/atlas.json");
     expect(ds).toEqual(structuredClone((mod.default ?? mod) as unknown));
     expect(ds.persons.map((person) => person.id)).toContain(ds.meta.root);
-    expect(ds.persons).toHaveLength(2976);
-    expect(ds.links).toHaveLength(6420);
-    expect(ds.unions).toHaveLength(748);
+    expect(ds.persons).toHaveLength(2979);
+    expect(ds.links).toHaveLength(6425);
+    expect(ds.unions).toHaveLength(749);
   });
 
   it("includes the two user-authorized siblings and links them to I1's recorded parents", async () => {
@@ -158,6 +158,20 @@ describe("Generated genealogy application", () => {
     expect(layout.unions.some((pair) => pair.parentKeys.includes(matchingSon!.key) &&
       pair.parentKeys.some((key) => nodes.get(key)?.personId === spouse && nodes.get(key)?.gen === matchingSon!.gen) &&
       pair.childKeys.some((key) => nodes.get(key)?.personId === sonOfLuis))).toBe(true);
+  });
+
+  it("shows the documented FitzAlan route by marriage without assuming Roger's maternity", async () => {
+    const ds = await seedDataset();
+    const d = derive(ds);
+    const route = fitzAlanLancasterRoute(d, "I3321");
+    expect(route.map((p) => d.byId.get(p.id)?.fsId)).toEqual(["MBL5-9Y3", "9HXR-6BT", "PN5T-Y34", "LB1S-5V6", "LD91-Q66"]);
+    expect(fitzAlanLancasterRoute(d, "I3323").map((p) => p.id)).toEqual(route.slice(1).map((p) => p.id));
+    expect(d.parents.get("I3321")?.map((l) => l.parent)).toEqual(["FS:99QP-2HS"]);
+    expect(d.byId.get("I3321")?.notes.some((n) => n.includes("27C2-YFT"))).toBe(true);
+    const layout = computeLayout(d, ds.meta.root);
+    for (const id of ["I3321", "I3323", "FS:LY8C-LSL", "FS:LTF9-YV5", "FS:99QP-2HS", "FS:LD91-Q66"]) {
+      expect(layout.byPerson.has(id), id).toBe(true);
+    }
   });
 
   it("derives and lays out the generated tree without errors", async () => {

@@ -172,3 +172,22 @@ export function describeStep(d: Derived, a: string, b: string): string {
   return d.byId.get(b)!.sex === "M" ? "hijo" : d.byId.get(b)!.sex === "F" ? "hija" : "hijo/a";
 }
 
+
+/** Vínculo por matrimonio verificado paso a paso, no una línea de ascendencia directa. */
+export function fitzAlanLancasterRoute(d: Derived, start: string): { id: string; label: string }[] {
+  const codes = ["MBL5-9Y3", "9HXR-6BT", "PN5T-Y34", "LB1S-5V6", "LD91-Q66"];
+  const startAt = codes.indexOf(d.byId.get(start)?.fsId ?? "");
+  if (startAt !== 0 && startAt !== 1) return [];
+  const ids = codes.map((code) => {
+    const matches = [...d.byId.values()].filter((p) => p.fsId === code);
+    return matches.length === 1 ? matches[0]!.id : "";
+  });
+  const [roger, aline, richard, eleanor, henry] = ids;
+  if (ids.some((id) => !id)) return [];
+  const parents = (id: string) => (d.parents.get(id) ?? []).map((link) => link.parent);
+  const married = (a: string, b: string) => (d.unionOf.get(a) ?? []).some((u) => [u.a, u.b].includes(b));
+  const sharedParents = parents(aline).filter((id) => parents(richard).includes(id));
+  if (!married(roger, aline) || sharedParents.length !== 2 || !married(richard, eleanor) || !parents(eleanor).includes(henry)) return [];
+  const labels = ["", "Esposa", "Hermano", "Esposa", "Padre"];
+  return ids.slice(startAt).map((id, index) => ({ id, label: index ? labels[index + startAt] : "" }));
+}

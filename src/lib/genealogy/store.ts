@@ -68,6 +68,7 @@ export function prepareBundledUpdate(current: Dataset, bundled: Dataset): { data
   const knownIds = [
     ...(pending.includes("lancaster:27C2-YFT-L7TR-TVZ:20261208") ? ["27C2-YFT", "LZRW-BB8", "GX4Q-SVR", "GL7C-3XX"] : []),
     ...(pending.includes("artois:L41W-5SK-LZPK-PLF:20261208") ? ["L41W-5SK", "9HPG-8RZ", "99N6-RF5", "LZPK-PLF", "9HK3-SWC", "KZ99-JQG"] : []),
+    ...(pending.includes("fitzalan:9HXR-6BT-LD91-Q66:20261208") ? ["LY8C-LSL", "LTF9-YV5", "99QP-2HS"] : []),
   ];
   const source = preserveLocalFamilySearchIds(current, bundled, knownIds);
   const dataset = merge(current, source, "actualizacion-atlas-incluido", "atlas.json").ds;

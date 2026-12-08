@@ -5,7 +5,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { toast } from "sonner";
 import type { Derived } from "@/lib/genealogy/types";
 import { branchPdf, download, fsUrl, personLines, personPdf } from "@/lib/genealogy/exporters";
-import { describeStep } from "@/lib/genealogy/derive";
+import { describeStep, fitzAlanLancasterRoute } from "@/lib/genealogy/derive";
 import { useState } from "react";
 
 type Actions = { anc: (id: string) => void; desc: (id: string) => void; toRoot: (id: string) => void; path: (a: string, b: string) => string[] | null; setRoot?: (id: string) => void; rootId?: string };
@@ -22,6 +22,7 @@ export function PersonPanel({ d, id, appCount, onClose, goTo, actions, pathFrom,
       {d.byId.get(pid)!.name} <span className="font-mono text-xs text-muted-foreground">{pid}{extra ? ` · ${extra}` : ""}</span>
     </button>
   );
+  const affinityRoute = fitzAlanLancasterRoute(d, id);
   const parents = d.parents.get(id) ?? [];
   const kids = d.children.get(id) ?? [];
   const unions = d.unionOf.get(id) ?? [];
@@ -73,6 +74,17 @@ export function PersonPanel({ d, id, appCount, onClose, goTo, actions, pathFrom,
               <Button size="sm" variant="outline" onClick={() => { setPathFrom(id); toast.info("Origen fijado. Selecciona otra persona y pulsa «Ruta desde…»."); }}><Flag className="mr-1 h-3.5 w-3.5" />Fijar como origen de ruta</Button>
             )}
           </div>
+          {affinityRoute.length > 0 && (
+            <section className="rounded-md border border-gold/40 p-3">
+              <h3 className="mb-1 text-sm font-semibold text-gold">Ruta hasta Henry de Lancaster</h3>
+              <p className="mb-2 text-xs text-muted-foreground">Enlace por matrimonio; no es ascendencia directa.</p>
+              {affinityRoute.map((step) => <div key={step.id} className="mb-1">
+                {step.label && <span className="text-xs text-muted-foreground">{step.label}</span>}
+                <PersonLink pid={step.id} />
+              </div>)}
+              {p.fsId === "MBL5-9Y3" && <p className="mt-2 text-xs text-muted-foreground">La posible filiación por Maud de Lancaster no está confirmada.</p>}
+            </section>
+          )}
           {route && (
             <section className="rounded-md border border-gold/40 p-3">
               <h3 className="mb-2 text-xs uppercase tracking-widest text-gold">Ruta demostrable ({route.length - 1} vínculos)</h3>
