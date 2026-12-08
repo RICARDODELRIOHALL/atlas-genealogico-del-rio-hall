@@ -7,10 +7,17 @@
         "file": "FamilySearch Family Tree: LHWP-6YX + L8WY-WSB → 97Z2-2CB",
         "kind": "Transcripción de pantalla del árbol y la vista de parentesco",
         "note": "Ruta observada en FamilySearch desde Ricardo del Rio (LKRN-S2X): Louis IX (LHWP-6YX) y Marguerite de Provence (L8WY-WSB) → Philippe III (9HMM-VB6) y Maria van Brabant (2Z3H-71Z) → Marguérite de France (9HB6-J38) y Edward I (LYWX-CBR) → Thomas of Brotherton (9WZT-R79) y Alice de Hayles (LYGH-DVF) → Margaret of Brotherton (LTKH-4FN) y John de Segrave (937J-D9D) → Elizabeth de Segrave (LTDJ-X1W) y John de Mowbray (LBGD-P8S) → Thomas Mowbray (L8BX-ZHN) → Isabel de Mowbray (K4F4-GKQ) → Elizabeth Berkeley (GY17-WHS) → Margaret Burdet (GTVH-HX1) → Thomas Cave (97Z2-2CB). Vínculos y nombres transcritos de FamilySearch; no cotejados aquí con registros originales. La vista consultada muestra a Margaret of Brotherton como hija de Thomas of Brotherton y Alice de Hayles; el Atlas publicado conserva una atribución anterior distinta, que se mantiene como procedencia histórica y no se usa como filiación activa."
+      },
+      {
+        "id": "familysearch-capet:LHWP-6YX-LZPK-PLF:20261208",
+        "file": "https://ancestors.familysearch.org/en/LHWP-6YX/louis-ix-roi-de-france-1214-1270",
+        "kind": "FamilySearch Family Tree",
+        "note": "Luis IX es hijo de Luis VIII y Blanca de Castilla. Luis IX y Margarita de Provenza se casaron el 27 de mayo de 1234 en Sens."
       }
     ],
     "appliedUpdates": [
-      "familysearch-branch-lhwp-6yx-to-97z2-2cb-2026-11-25"
+      "familysearch-branch-lhwp-6yx-to-97z2-2cb-2026-11-25",
+      "capet:LHWP-6YX-LZPK-PLF:20261208"
     ]
   },
   "persons": [
@@ -555,6 +562,48 @@
       "sources": [
         "familysearch-branch-lhwp-97z2"
       ]
+    },
+    {
+      "child": "FS:LHWP-6YX",
+      "parent": "FS:LZPK-PLF",
+      "role": "padre",
+      "sources": [
+        "familysearch-capet:LHWP-6YX-LZPK-PLF:20261208"
+      ],
+      "originals": [
+        {
+          "source": "familysearch-capet:LHWP-6YX-LZPK-PLF:20261208",
+          "record": {
+            "url": "https://ancestors.familysearch.org/en/LHWP-6YX/louis-ix-roi-de-france-1214-1270",
+            "child_id": "LHWP-6YX",
+            "parent_ids": [
+              "LZPK-PLF",
+              "9HK3-SWC"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "child": "FS:LHWP-6YX",
+      "parent": "FS:9HK3-SWC",
+      "role": "madre",
+      "sources": [
+        "familysearch-capet:LHWP-6YX-LZPK-PLF:20261208"
+      ],
+      "originals": [
+        {
+          "source": "familysearch-capet:LHWP-6YX-LZPK-PLF:20261208",
+          "record": {
+            "url": "https://ancestors.familysearch.org/en/LHWP-6YX/louis-ix-roi-de-france-1214-1270",
+            "child_id": "LHWP-6YX",
+            "parent_ids": [
+              "LZPK-PLF",
+              "9HK3-SWC"
+            ]
+          }
+        }
+      ]
     }
   ],
   "pendingRefs": [],
@@ -608,12 +657,26 @@
     {
       "a": "FS:LHWP-6YX",
       "b": "FS:L8WY-WSB",
-      "marriage": "",
-      "marriagePlace": "",
+      "marriage": "27 MAY 1234",
+      "marriagePlace": "Sens, Francia",
       "sources": [
-        "familysearch-branch-lhwp-97z2"
+        "familysearch-branch-lhwp-97z2",
+        "familysearch-capet:LHWP-6YX-LZPK-PLF:20261208"
+      ],
+      "originalRecords": [
+        {
+          "source": "familysearch-capet:LHWP-6YX-LZPK-PLF:20261208",
+          "record": {
+            "url": "https://ancestors.familysearch.org/en/LHWP-6YX/louis-ix-roi-de-france-1214-1270",
+            "partner_ids": [
+              "LHWP-6YX",
+              "L8WY-WSB"
+            ],
+            "marriage": "27 MAY 1234",
+            "marriagePlace": "Sens, Francia"
+          }
+        }
       ]
     }
   ]
 }
-

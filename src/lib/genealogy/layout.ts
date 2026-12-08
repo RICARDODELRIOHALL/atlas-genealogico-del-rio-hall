@@ -82,7 +82,12 @@ export function computeLayout(d: Derived, root: string): LayoutResult {
   // Henry III and Eleanor share one visible couple across the uneven routes that
   // reach their children. Keep their deepest appearance beside Edward and Edmund,
   // and carry Henry's parent line forward so every generation still reads left to right.
-  const consolidatedParents = new Set(["FS:9SS7-5BT", "FS:9HD3-MC1"]);
+  // The Capetian couple is also shared by children reached at different depths.
+  // Keep one card per parent in the column beyond Luis IX, preserving both branches.
+  const capetSonId = d.byId.has("FS:LHWP-6YX") ? "FS:LHWP-6YX" : [...d.byId.values()].find((p) => p.fsId === "LHWP-6YX")?.id;
+  const capetParents = new Set((capetSonId ? orderedParents(d, capetSonId) : [])
+    .filter((id) => ["LZPK-PLF", "9HK3-SWC"].includes(d.byId.get(id)?.fsId)));
+  const consolidatedParents = new Set(["FS:9SS7-5BT", "FS:9HD3-MC1", ...capetParents]);
   const replacedAppearances = new Map<string, string>();
   for (const personId of consolidatedParents) {
     const appearances = byPerson.get(personId) ?? [];
@@ -244,8 +249,12 @@ export function computeLayout(d: Derived, root: string): LayoutResult {
     }
   }
 
-  // Keep source relationships intact, but temporarily stop the visible tree at G27.
-  const list = [...apps.values()].filter((appearance) => appearance.gen <= MAX_VISIBLE_GENERATION);
+  // Preserve the G27 limit except for the two parents connected to a visible Luis IX.
+  const visibleCapetParentKeys = new Set([...apps.values()]
+    .filter((a) => a.gen <= MAX_VISIBLE_GENERATION && d.byId.get(a.personId)?.fsId === "LHWP-6YX")
+    .flatMap((a) => a.parentKeys.filter((key) => capetParents.has(apps.get(key)?.personId))));
+  const list = [...apps.values()].filter((appearance) =>
+    appearance.gen <= MAX_VISIBLE_GENERATION || visibleCapetParentKeys.has(appearance.key));
   const visibleKeys = new Set(list.map((appearance) => appearance.key));
   const visibleByPerson = new Map<string, Appearance[]>();
   for (const appearance of list) {

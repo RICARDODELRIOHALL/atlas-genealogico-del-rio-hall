@@ -135,6 +135,31 @@ describe("Generated genealogy application", () => {
     }
   });
 
+  it("draws Luis IX and Margarita with Luis VIII and Blanca in the preceding parent generation", async () => {
+    const seed = await seedDataset();
+    const { default: branch } = await import("@/data/familysearch-branch-lhwp-97z2.json");
+    const ds = merge(seed, branch as Dataset, "test-capet", "branch.json").ds;
+    const d = derive(ds);
+    const layout = computeLayout(d, ds.meta.root);
+    const [son, spouse, father, mother, sonOfLuis] = ["FS:LHWP-6YX", "FS:L8WY-WSB", "FS:LZPK-PLF", "FS:9HK3-SWC", "FS:9HMM-VB6"] as const;
+    expect(findPath(d, son, father)).toEqual([son, father]);
+    expect((d.parents.get(son) ?? []).map((p) => [p.role, p.parent])).toEqual([["padre", father], ["madre", mother]]);
+    const nodes = new Map(layout.apps.map((card) => [card.key, card]));
+    const matchingSon = layout.byPerson.get(son)?.find((card) => [father, mother].every((parentId) =>
+      card.parentKeys.some((key) => nodes.get(key)?.personId === parentId && nodes.get(key)?.gen === card.gen + 1)));
+    expect(matchingSon?.gen).toBe(27);
+    expect(layout.byPerson.get(father)?.map((card) => card.gen)).toEqual([28]);
+    expect(layout.byPerson.get(mother)?.map((card) => card.gen)).toEqual([28]);
+    expect(layout.apps.filter((card) => card.gen > 27).map((card) => card.personId).sort()).toEqual([mother, father].sort());
+    expect(layout.byPerson.get("FS:9HPG-8RZ")?.some((card) =>
+      [father,mother].every((id) => card.parentKeys.some((key) => nodes.get(key)?.personId === id)))).toBe(true);
+    expect(layout.unions.some((pair) => pair.childKeys.includes(matchingSon!.key) &&
+      [father,mother].every((id) => pair.parentKeys.some((key) => nodes.get(key)?.personId === id)))).toBe(true);
+    expect(layout.unions.some((pair) => pair.parentKeys.includes(matchingSon!.key) &&
+      pair.parentKeys.some((key) => nodes.get(key)?.personId === spouse && nodes.get(key)?.gen === matchingSon!.gen) &&
+      pair.childKeys.some((key) => nodes.get(key)?.personId === sonOfLuis))).toBe(true);
+  });
+
   it("derives and lays out the generated tree without errors", async () => {
     const ds = await seedDataset();
     const d = derive(ds);
