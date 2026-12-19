@@ -1,3 +1,5 @@
+import img9 from "@/assets/juan-sin-tierra.jpg";
+import img10 from "@/assets/isabel-de-angulema.jpg";
 import img7 from "@/assets/luis-viii.jpg";
 import img8 from "@/assets/blanca-de-castilla.jpg";
 import img0 from "@/assets/louis-ix-biblia-moralizada.jpg";
@@ -30,6 +32,20 @@ const portraits: Readonly<Record<string, HistoricalPortrait>> = {
     caption: "Detalle de la Biblia moralizada de Toledo (ca. 1227-1234), Morgan Library, MS M.240, fol. 8r. La figura se identifica tradicionalmente con Blanca de Castilla.",
     source: "https://commons.wikimedia.org/wiki/File:Blancheofcastile.jpg",
     sourceLabel: "Morgan Library & Museum / Wikimedia Commons · Dominio público",
+  },
+  "LBYQ-Z26": {
+    url: img9,
+    alt: "Miniatura de Juan sin Tierra, rey de Inglaterra",
+    caption: "Detalle de la Historia Anglorum de Matthew Paris (1250–1259), British Library, Royal MS 14 C VII, fol. 9r. Es una representación posterior a su muerte.",
+    source: "https://commons.wikimedia.org/wiki/File:John_of_England_(John_Lackland).jpg",
+    sourceLabel: "British Library / Wikimedia Commons · Dominio público",
+  },
+  "MF7F-HQF": {
+    url: img10,
+    alt: "Efigie funeraria de Isabel de Angulema",
+    caption: "Detalle de la efigie de Isabel de Angulema en la abadía real de Fontevraud, Francia.",
+    source: "https://commons.wikimedia.org/wiki/File:IsabelledAngouleme.jpg",
+    sourceLabel: "Foto: UAltmann / Wikimedia Commons · Dominio público",
   },
   "LHWP-6YX": {
     url: img0,
