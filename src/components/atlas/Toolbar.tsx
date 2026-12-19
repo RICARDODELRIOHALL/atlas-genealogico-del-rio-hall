@@ -22,6 +22,7 @@ export function Toolbar(props: {
   mode: { kind: string; label?: string }; clearMode: () => void; setDs: (d: Dataset) => Promise<void>; selected: string | null;
 }) {
   const { ds, d, layout } = props;
+  const rootPerson = d.byId.get(ds.meta.root);
   const [q, setQ] = useState("");
   const [genOpen, setGenOpen] = useState(false);
   const [open, setOpen] = useState<null | "stats">(null);
