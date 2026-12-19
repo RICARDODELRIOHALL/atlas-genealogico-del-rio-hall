@@ -1,3 +1,5 @@
+import img7 from "@/assets/luis-viii.jpg";
+import img8 from "@/assets/blanca-de-castilla.jpg";
 import img0 from "@/assets/louis-ix-biblia-moralizada.jpg";
 import img1 from "@/assets/enrique-iii.jpg";
 import img2 from "@/assets/eduardo-i.png";
@@ -15,6 +17,20 @@ interface HistoricalPortrait {
 }
 
 const portraits: Readonly<Record<string, HistoricalPortrait>> = {
+  "LZPK-PLF": {
+    url: img7,
+    alt: "Representación de Luis VIII el León, rey de Francia",
+    caption: "Miniatura del siglo XVI basada en el gran sello real, del Recueil des rois de France de Jean du Tillet (BnF, manuscrito Français 2848, fol. 150). No es un retrato contemporáneo.",
+    source: "https://commons.wikimedia.org/wiki/File:Louis_VIII_le_Lion.jpg",
+    sourceLabel: "Bibliothèque nationale de France / Wikimedia Commons · Dominio público",
+  },
+  "9HK3-SWC": {
+    url: img8,
+    alt: "Miniatura atribuida a Blanca de Castilla, reina de Francia",
+    caption: "Detalle de la Biblia moralizada de Toledo (ca. 1227-1234), Morgan Library, MS M.240, fol. 8r. La figura se identifica tradicionalmente con Blanca de Castilla.",
+    source: "https://commons.wikimedia.org/wiki/File:Blancheofcastile.jpg",
+    sourceLabel: "Morgan Library & Museum / Wikimedia Commons · Dominio público",
+  },
   "LHWP-6YX": {
     url: img0,
     alt: "Miniatura medieval atribuida a Luis IX de Francia",
