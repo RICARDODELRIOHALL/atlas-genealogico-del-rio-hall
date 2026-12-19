@@ -3,6 +3,8 @@ import type { CSSProperties } from "react";
 import { Handle, Position, type NodeProps, type Node } from "@xyflow/react";
 import type { Person } from "@/lib/genealogy/types";
 import { historicalPortrait } from "@/lib/historical-portrait";
+import { Compass } from "lucide-react";
+import { arasBranch, arasEmblem, arasTitle } from "@/lib/aras-branch";
 
 export type PersonNodeData = { p: Person; gen: number; isRef: boolean; branch: string; color?: string; focusRole?: string };
 export const BRANCH_LABEL_W = 3200;
@@ -13,12 +15,13 @@ const life = (p: Person) => (p.birth || p.death ? `${p.birth || "¿?"} – ${p.d
 export const PersonNode = memo(function PersonNode({ data }: NodeProps<Node<PersonNodeData>>) {
   const { p, isRef, branch, gen } = data;
   const portrait = historicalPortrait(p.fsId);
+  const aras = arasBranch(p.fsId);
   return (
-    <div className={"pcard" + (isRef ? " ref" : "") + (portrait ? " with-portrait" : "")} data-branch={branch} style={{ ...(data.color ? { "--b": data.color } : {}), width: "100%", height: "100%" } as CSSProperties} title={isRef ? "Otra aparición del mismo registro" : p.name}>
+    <div className={"pcard" + (isRef ? " ref" : "") + (portrait ? " with-portrait" : "")} data-branch={branch} data-aras={aras} style={{ ...(data.color ? { "--b": data.color } : {}), width: "100%", height: "100%" } as CSSProperties} title={isRef ? "Otra aparición del mismo registro" : p.name}>
       <Handle type="target" position={Position.Left} isConnectable={false} style={{ opacity: 0 }} />
       {data.focusRole && <div className="role">{data.focusRole}</div>}
       {portrait && <img className="node-portrait" src={portrait.url} alt={portrait.alt} width={56} height={76} loading="lazy" decoding="async" draggable={false} />}
-      <div className="nm">{p.name || "Sin nombre registrado"}</div>
+      <div className={aras ? "nm aras-node-name" : "nm"}>{aras && <span className="aras-node-icon" title={aras === "migration" ? "De San Miguel de Aras a México" : arasTitle}><img src={arasEmblem} alt={arasTitle} width={27} height={27} loading="lazy" draggable={false} />{aras === "migration" && <Compass aria-label="Migración a México" className="aras-node-compass" />}</span>}<span>{p.name || "Sin nombre registrado"}</span></div>
       <div className="dt">{life(p)}</div>
       <div className="id flex items-center gap-2">
         <span>{p.fsId || p.id}</span>{!data.focusRole && <span className="opacity-60">G{gen}</span>}

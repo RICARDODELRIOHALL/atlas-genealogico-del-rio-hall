@@ -176,3 +176,12 @@
 
 
 .atlas-flow .react-flow__edge.hypothesis .react-flow__edge-path { stroke: #fbbf24; stroke-width: 3; stroke-dasharray: 9 6; }
+
+/* Modern lineage emblem, separate from historical portraits. */
+.pcard[data-aras] { position:relative; }
+.aras-node-name { display:flex; align-items:center; gap:7px; }
+.aras-node-icon { position:relative; flex:0 0 27px; width:27px; height:27px; }
+.aras-node-icon img { display:block; width:100%; height:100%; }
+.aras-node-compass { position:absolute; right:-3px; bottom:-2px; width:13px; height:13px; padding:1px; border-radius:50%; background:#fff2c7; color:#173f35; }
+[data-zoom="far"] .pcard[data-aras] .aras-node-icon { visibility:visible; position:absolute; left:50%; top:50%; width:54px; height:54px; transform:translate(-50%,-50%); }
+[data-zoom="far"] .pcard[data-aras] .aras-node-compass { width:21px; height:21px; }
