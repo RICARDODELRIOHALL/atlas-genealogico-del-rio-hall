@@ -17,6 +17,7 @@ import { PersonPanel } from "./PersonPanel";
 import { atlasEdgeTypes } from "./LateConnector";
 import { Toolbar } from "./Toolbar";
 import { DirectAncestors } from "./DirectAncestors";
+import { RootGraphSign } from "./RootGraphSign";
 
 const INITIAL_GENERATIONS = 5;
 const PALETTE = ["var(--branch-1)", "var(--branch-2)", "var(--branch-3)", "var(--branch-4)"];
@@ -360,6 +361,11 @@ function Atlas({ ds, setDs }: { ds: Dataset; setDs: (d: Dataset) => Promise<void
     },
   };
 
+  const rootCard = expanded ? layout.byPerson.get(ds.meta.root)?.find(a => a.depth === 0 && !a.isRef) : undefined;
+  const sideSigns = expanded ? baseNodes.filter(n => n.type === "blabel" && !hidden.has(n.data.label)) : [];
+  const signY = rootCard?.y ?? 0;
+  const signX = Math.min((rootCard?.x ?? 0) - 140, ...sideSigns.map(n => n.position.x + BRANCH_LABEL_W));
+
   return (
     <div className="relative flex h-dvh w-full flex-col overflow-hidden bg-canvas" data-zoom={zoomLvl}>
       <div className={`absolute inset-0 ${!expanded && d.byId.has(ds.meta.root) ? "opacity-0 pointer-events-none" : ""}`} inert={!expanded && d.byId.has(ds.meta.root)} aria-hidden={!expanded && d.byId.has(ds.meta.root) ? true : undefined}>
@@ -375,6 +381,7 @@ function Atlas({ ds, setDs }: { ds: Dataset; setDs: (d: Dataset) => Promise<void
       >
         <Background variant={BackgroundVariant.Dots} gap={40} size={1.2} color="var(--canvas-dot)" />
         <MiniMap pannable zoomable className="!hidden md:!block" nodeColor={(n) => n.type === "person" ? ((n.className ?? "").includes("hl") || (n.className ?? "").includes("sel") ? "var(--gold)" : BRANCH_COLORS[(n.data as PersonNodeData).branch] ?? "var(--branch-other)") : "transparent"} maskColor="oklch(0.13 0.025 260 / 0.7)" />
+        {rootCard && <RootGraphSign label={d.byId.get(ds.meta.root)!.name} anchorX={signX} anchorY={signY} branchBands={sideSigns.map(n => [n.position.y, n.position.y + BRANCH_LABEL_H])} onLocate={locateRoot} />}
       </ReactFlow>
       </div>
       <Toolbar ds={ds} d={d} layout={layout} branchList={branchList} hidden={hidden} setHidden={setHidden}
