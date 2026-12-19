@@ -1,6 +1,6 @@
 import type { Dataset } from "@/lib/genealogy/types";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { derive, findPath, fitzAlanLancasterRoute, lancasterHypothesis } from "@/lib/genealogy/derive";
+import { derive, familyMembersForDisplay, findPath, fitzAlanLancasterRoute, lancasterHypothesis } from "@/lib/genealogy/derive";
 import { computeLayout } from "@/lib/genealogy/layout";
 import { loadDataset, seedDataset, DB_NAME } from "@/lib/genealogy/store";
 import { ensureRoot, merge, parseJson, parseRows } from "@/lib/genealogy/importer";
@@ -36,6 +36,20 @@ describe("Generated genealogy application", () => {
     expect(compact.unions.every(u => [...u.childKeys, ...u.parentKeys].every(k => keys.has(k)))).toBe(true);
     expect(complete.apps.length).toBeGreaterThan(compact.apps.length);
     expect(complete.latePaths).not.toEqual({});
+  });
+
+  it("groups repeated family rows by ID without dropping any source records or inventing self-pairs", async () => {
+    const ds = await seedDataset();
+    const original = ds.links.find(link => link.child === ds.meta.root)!;
+    const otherParents = [...new Set(ds.links.filter(link => link.child === ds.meta.root).map(link => link.parent))];
+    const previous = ds.links.length;
+    ds.links.push({ ...original, sources: ["synthetic-second-source"] });
+    const d = derive(ds);
+    expect(ds.links).toHaveLength(previous + 1);
+    expect(d.parents.get(ds.meta.root)?.filter(l => l.parent === original.parent)).toContainEqual({ ...original, sources: ["synthetic-second-source"] });
+    expect(familyMembersForDisplay(d, ds.meta.root).parents.map(p => p.parent).sort()).toEqual(otherParents.sort());
+    expect(familyMembersForDisplay(d, original.parent).children.filter(id => id === ds.meta.root)).toHaveLength(1);
+    expect(d.unions.every(u => u.a !== u.b)).toBe(true);
   });
 
   it("includes the two user-authorized siblings and links them to I1's recorded parents", async () => {

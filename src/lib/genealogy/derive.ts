@@ -13,6 +13,20 @@ function fallbackLabel(name: string) {
   const w = name.split(/\s+/); return w.length >= 3 ? w[w.length - 2] : w[w.length - 1] ?? name;
 }
 
+// UI grouping only: do not merge, overwrite or discard the original relationship records.
+export function familyMembersForDisplay(d: Derived, id: string) {
+  const grouped = new Map<string, Set<string>>();
+  for (const link of d.parents.get(id) ?? []) {
+    const roles = grouped.get(link.parent) ?? new Set<string>();
+    if (link.role) roles.add(link.role);
+    grouped.set(link.parent, roles);
+  }
+  return {
+    parents: [...grouped].map(([parent, roles]) => ({ parent, role: [...roles].join(" / ") })),
+    children: [...new Set(d.children.get(id) ?? [])],
+  };
+}
+
 export function derive(ds: Dataset): Derived {
   const byId = new Map<string, Person>(ds.persons.map((p) => [p.id, p]));
   const parents = new Map<string, ParentLink[]>();
@@ -48,7 +62,8 @@ export function derive(ds: Dataset): Derived {
     }
   }
   for (const [c, ls] of parents) {
-    const ps = ls.map((l) => l.parent).sort();
+    // Repeated evidence does not make someone a distinct co-parent.
+    const ps = [...new Set(ls.map((l) => l.parent))].sort();
     if (ps.length > 2) issues.push({ kind: "más de dos progenitores", severity: "revisión", ids: [c, ...ps],
       msg: `${c} ${byId.get(c)!.name} tiene ${ps.length} progenitores registrados: ${ps.map((p) => `${p} (${byId.get(p)!.name})`).join(", ")}` });
     for (const l of ls) {

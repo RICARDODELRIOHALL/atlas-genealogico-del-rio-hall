@@ -5,7 +5,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { toast } from "sonner";
 import type { Derived, UnionRecord } from "@/lib/genealogy/types";
 import { branchPdf, download, fsUrl, personLines, personPdf } from "@/lib/genealogy/exporters";
-import { describeStep, fitzAlanLancasterRoute } from "@/lib/genealogy/derive";
+import { describeStep, familyMembersForDisplay, fitzAlanLancasterRoute } from "@/lib/genealogy/derive";
 import { useState } from "react";
 
 type Actions = { showPair: (a: string, b: string, label: string) => void; anc: (id: string) => void; desc: (id: string) => void; toRoot: (id: string) => void; path: (a: string, b: string) => string[] | null; setRoot?: (id: string) => void; rootId?: string };
@@ -25,8 +25,7 @@ export function PersonPanel({ d, id, appCount, onClose, goTo, actions, registere
     </button>
   );
   const affinityRoute = fitzAlanLancasterRoute(d, id);
-  const parents = d.parents.get(id) ?? [];
-  const kids = d.children.get(id) ?? [];
+  const { parents, children: kids } = familyMembersForDisplay(d, id);
   const unions = d.unionOf.get(id) ?? [];
   const [choosingPair, setChoosingPair] = useState(false);
   const pairOptions = [...new Set(unions.map(u => u.a === id ? u.b : u.a))].map(other => ({
@@ -120,7 +119,7 @@ export function PersonPanel({ d, id, appCount, onClose, goTo, actions, registere
             <Field k="Fallecimiento" v={p.death} /><Field k="Lugar de fallecimiento" v={p.deathPlace} /><Field k="Entierro" v={p.burial} />
             <Field k="Matrimonio" v={p.marriage} /><Field k="Lugar de matrimonio" v={p.marriagePlace} />
             <Field k="Sexo" v={p.sex === "M" ? "Hombre" : p.sex === "F" ? "Mujer" : ""} />
-            <Field k="Tarjetas visibles" v={`${appCount} (una por perfil)`} />
+            <Field k="Tarjetas visibles" v={`${appCount}${appCount > 1 ? " (en rutas distintas)" : ""}`} />
           </section>
           {recordLinks.length > 0 && <section>
             <h3 className="mb-2 text-xs uppercase tracking-widest text-gold">Registros vinculados</h3>
@@ -165,7 +164,7 @@ export function PersonPanel({ d, id, appCount, onClose, goTo, actions, registere
           </details>
           <div className="flex flex-wrap gap-2 border-t border-border pt-3">
             <Button size="sm" variant="outline" onClick={() => personPdf(d, p)}><FileDown className="mr-1 h-3.5 w-3.5" />Ficha PDF</Button>
-            <Button size="sm" variant="outline" onClick={() => download(`ficha_${p.fsId || p.id}.json`, JSON.stringify({ person: p, parents, children: kids, unions }, null, 2), "application/json")}><FileDown className="mr-1 h-3.5 w-3.5" />Ficha JSON</Button>
+            <Button size="sm" variant="outline" onClick={() => download(`ficha_${p.fsId || p.id}.json`, JSON.stringify({ person: p, parents: d.parents.get(id) ?? [], children: d.children.get(id) ?? [], unions }, null, 2), "application/json")}><FileDown className="mr-1 h-3.5 w-3.5" />Ficha JSON</Button>
             <Button size="sm" variant="outline" onClick={() => branchPdf(d, id)}><FileDown className="mr-1 h-3.5 w-3.5" />Rama PDF</Button>
           </div>
         </div>
