@@ -1,4 +1,5 @@
 // @ts-nocheck -- strict indexed-access checks relaxed for genealogy graph code
+import { HistoricalBiography } from "./HistoricalBiography";
 import { X, ExternalLink, GitBranch, ArrowDownToLine, Route, Crosshair, FileDown, Flag } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -88,6 +89,7 @@ export function PersonPanel({ d, id, appCount, onClose, goTo, actions, registere
               </figcaption>
             </figure>
           )}
+          <HistoricalBiography fsId={p.fsId} />
           {portrait && (
             <figure className="flex items-start gap-3 rounded-md border border-gold/40 bg-card p-3">
               <img src={portrait.url} alt={portrait.alt} width={96} height={135} className="h-auto w-24 shrink-0 rounded" />
