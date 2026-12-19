@@ -16,8 +16,9 @@ import { nodeTypes, BRANCH_LABEL_W, BRANCH_LABEL_H, GEN_LABEL_H, type PersonNode
 import { PersonPanel } from "./PersonPanel";
 import { atlasEdgeTypes } from "./LateConnector";
 import { Toolbar } from "./Toolbar";
+import { DirectAncestors } from "./DirectAncestors";
 
-const INITIAL_GENERATIONS = 4;
+const INITIAL_GENERATIONS = 5;
 const PALETTE = ["var(--branch-1)", "var(--branch-2)", "var(--branch-3)", "var(--branch-4)"];
 type Mode = { kind: "none" } | { kind: "anc" | "desc" | "root" | "path"; ids: string[]; label: string };
 
@@ -303,8 +304,8 @@ function Atlas({ ds, setDs }: { ds: Dataset; setDs: (d: Dataset) => Promise<void
       });
       return options.find(p => p.a.key === selApp) ?? options[0];
     };
-    let match = find(layout);
-    if (!match && !expanded) { match = find(fullLayout()); if (match) setExpanded(true); }
+    const match = find(expanded ? layout : fullLayout());
+    if (match && !expanded) setExpanded(true);
     if (!match) { setPairPreview({ ids: [first, second], label }); return; }
     const { union, a, b } = match;
     resetFocus();
@@ -319,9 +320,9 @@ function Atlas({ ds, setDs }: { ds: Dataset; setDs: (d: Dataset) => Promise<void
     if (ds.meta.root) goRoot();
   }, [ds.meta.root, goRoot]);
   const goGen = useCallback((g: number) => {
-    const shown = g > INITIAL_GENERATIONS ? fullLayout() : layout;
+    const shown = fullLayout();
     if (!shown.columns.some(c => c.gen === g)) return;
-    if (g > INITIAL_GENERATIONS) setExpanded(true);
+    setExpanded(true);
     resetFocus();
     fitCards(shown.apps.filter(a => a.gen === g));
   }, [layout, fullLayout, fitCards, resetFocus]);
@@ -353,7 +354,8 @@ function Atlas({ ds, setDs }: { ds: Dataset; setDs: (d: Dataset) => Promise<void
   };
 
   return (
-    <div className="relative h-dvh w-full overflow-hidden bg-canvas" data-zoom={zoomLvl}>
+    <div className="relative flex h-dvh w-full flex-col overflow-hidden bg-canvas" data-zoom={zoomLvl}>
+      <div className={`absolute inset-0 ${!expanded && d.byId.has(ds.meta.root) ? "opacity-0 pointer-events-none" : ""}`} inert={!expanded && d.byId.has(ds.meta.root)} aria-hidden={!expanded && d.byId.has(ds.meta.root) ? true : undefined}>
       <ReactFlow
         className={`atlas-flow${hl.size ? " dimmed" : ""}`}
         nodes={nodes} edges={visibleEdges} nodeTypes={nodeTypes} edgeTypes={atlasEdgeTypes}
@@ -367,9 +369,11 @@ function Atlas({ ds, setDs }: { ds: Dataset; setDs: (d: Dataset) => Promise<void
         <Background variant={BackgroundVariant.Dots} gap={40} size={1.2} color="var(--canvas-dot)" />
         <MiniMap pannable zoomable className="!hidden md:!block" nodeColor={(n) => n.type === "person" ? ((n.className ?? "").includes("hl") || (n.className ?? "").includes("sel") ? "var(--gold)" : BRANCH_COLORS[(n.data as PersonNodeData).branch] ?? "var(--branch-other)") : "transparent"} maskColor="oklch(0.13 0.025 260 / 0.7)" />
       </ReactFlow>
+      </div>
       <Toolbar ds={ds} d={d} layout={layout} branchList={branchList} hidden={hidden} setHidden={setHidden}
-        goTo={goTo} goRoot={goRoot} fitAll={fitAll} goGen={goGen} expanded={expanded} getFullLayout={fullLayout} mode={mode} clearMode={() => { setMode({ kind: "none" }); setFocusGraph(null); }}
+        goTo={goTo} goRoot={goRoot} fitAll={fitAll} goGen={goGen} expanded={expanded} ancestorOverview={!expanded && d.byId.has(ds.meta.root)} getFullLayout={fullLayout} mode={mode} clearMode={() => { setMode({ kind: "none" }); setFocusGraph(null); }}
         setDs={setDs} selected={selected} />
+      {!expanded && <DirectAncestors d={d} root={ds.meta.root} openPerson={(id) => { setSelected(id); setSelApp(null); }} />}
       {ds.persons.length === 0 && <EmptyState onImport={() => document.getElementById("atlas-import-input")?.click()} />}
       <Dialog open={!!pairPreview} onOpenChange={open => { if (!open) setPairPreview(null); }}>
         <DialogContent>

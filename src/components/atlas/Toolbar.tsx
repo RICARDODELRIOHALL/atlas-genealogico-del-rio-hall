@@ -18,7 +18,7 @@ const norm = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").t
 
 export function Toolbar(props: {
   ds: Dataset; d: Derived; layout: LayoutResult; branchList: string[]; hidden: Set<string>; setHidden: (s: Set<string>) => void;
-  goTo: (id: string) => void; goRoot: () => void; fitAll: () => void; goGen: (g: number) => void; expanded: boolean; getFullLayout: () => LayoutResult;
+  goTo: (id: string) => void; goRoot: () => void; fitAll: () => void; goGen: (g: number) => void; expanded: boolean; ancestorOverview?: boolean; getFullLayout: () => LayoutResult;
   mode: { kind: string; label?: string }; clearMode: () => void; setDs: (d: Dataset) => Promise<void>; selected: string | null;
 }) {
   const { ds, d, layout } = props;
@@ -53,7 +53,7 @@ export function Toolbar(props: {
 
   return (
     <>
-      <header className="pointer-events-none absolute inset-x-0 top-0 z-10 flex flex-wrap items-start gap-2 p-3">
+      <header className={`pointer-events-none z-10 flex flex-wrap items-start gap-2 p-3 ${props.ancestorOverview ? "relative shrink-0 border-b border-border bg-canvas" : "absolute inset-x-0 top-0"}`}>
         <div className="pointer-events-auto mr-2 hidden rounded-md border border-border bg-card/90 px-3 py-1.5 backdrop-blur lg:block">
           <div className="font-serif text-lg font-semibold leading-none text-gold">{APP_CONFIG.appName}</div>
           <div className="text-[10px] uppercase tracking-[0.25em] text-muted-foreground">Plantilla reutilizable</div>
@@ -74,13 +74,13 @@ export function Toolbar(props: {
         </div>
         <div className="pointer-events-auto flex flex-wrap gap-1.5">
           <Button size="sm" variant="secondary" onClick={props.goRoot} aria-label="Volver al inicio" title={`Volver a ${d.byId.get(ds.meta.root)?.name ?? "la persona central"}`}><Home className="h-4 w-4 sm:mr-1" /><span className="hidden sm:inline">Inicio</span></Button>
-          <Button size="sm" variant="secondary" onClick={props.expanded ? props.goRoot : props.fitAll}><Maximize className="mr-1 h-4 w-4" />{props.expanded ? "4 generaciones" : "Ver árbol completo"}</Button>
+          <Button size="sm" variant={props.expanded ? "secondary" : "default"} onClick={props.expanded ? props.goRoot : props.fitAll}><Maximize className="mr-1 h-4 w-4" />{props.expanded ? "Antepasados directos" : "Ver árbol completo"}</Button>
           <Select onOpenChange={setGenOpen} onValueChange={(v) => props.goGen(Number(v))}>
             <SelectTrigger className="h-8 w-[92px] bg-secondary text-xs"><SelectValue placeholder="Gen." /></SelectTrigger>
             <SelectContent>{(genOpen ? props.getFullLayout() : layout).columns.map((c) => <SelectItem key={c.gen} value={String(c.gen)}>G{c.gen} · {c.count}</SelectItem>)}</SelectContent>
           </Select>
           <DropdownMenu>
-            <DropdownMenuTrigger asChild><Button size="sm" variant="secondary"><Layers className="h-4 w-4 sm:mr-1" /><span className="hidden sm:inline">Ramas</span></Button></DropdownMenuTrigger>
+            <DropdownMenuTrigger asChild><Button size="sm" variant="secondary" disabled={props.ancestorOverview} title={props.ancestorOverview ? "Disponible en el árbol completo" : "Mostrar ramas"}><Layers className="h-4 w-4 sm:mr-1" /><span className="hidden sm:inline">Ramas</span></Button></DropdownMenuTrigger>
             <DropdownMenuContent>
               <DropdownMenuLabel>Mostrar ramas</DropdownMenuLabel>
               {props.branchList.map((b) => (
