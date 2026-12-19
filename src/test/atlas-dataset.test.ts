@@ -38,6 +38,40 @@ describe("Generated genealogy application", () => {
     expect(complete.latePaths).not.toEqual({});
   });
 
+  it("shares one card per person in generations 19–22 without losing branch links", async () => {
+    const seed = await seedDataset();
+    const { default: branch } = await import("@/data/familysearch-branch-lhwp-97z2.json");
+    const ds = merge(seed, branch as Dataset, "test-compact-branches", "branch.json").ds;
+    const d = derive(ds);
+    const layout = computeLayout(d, ds.meta.root);
+    const byKey = new Map(layout.apps.map(a => [a.key, a]));
+    for (const gen of [19, 20, 21, 22]) {
+      const cards = layout.apps.filter(a => a.gen === gen).sort((a, b) => a.y - b.y);
+      expect(new Set(cards.map(a => a.personId)).size).toBe(cards.length);
+      for (let i = 1; i < cards.length; i++) {
+        expect(cards[i]!.y - cards[i]!.height / 2).toBeGreaterThanOrEqual(cards[i - 1]!.y + cards[i - 1]!.height / 2);
+      }
+    }
+    for (const id of ["I3135", "I3132"]) {
+      const cards = layout.byPerson.get(id)!;
+      expect(cards).toHaveLength(1);
+      expect(cards[0]!.gen).toBe(21);
+      const children = layout.apps.filter(a => a.parentKeys.includes(cards[0]!.key));
+      expect(new Set(children.map(a => a.personId))).toEqual(new Set(["I2834", "I2992"]));
+      for (const child of children) {
+        expect(layout.unions.some(u => u.childKeys.includes(child.key) && u.parentKeys.includes(cards[0]!.key))).toBe(true);
+      }
+    }
+    for (const id of ["FS:LY8C-LSL", "FS:LTF9-YV5"]) {
+      expect(layout.byPerson.get(id)?.map(a => a.gen)).toEqual([22, 24]);
+    }
+    // Both Essex records have the same label and year, but distinct roles and IDs.
+    const essex = ["I2700", "I2701"].map(id => layout.byPerson.get(id)?.[0]);
+    expect(essex.map(a => a?.gen)).toEqual([19, 19]);
+    expect(layout.unions.some(u => essex.every(a => u.parentKeys.includes(a!.key)))).toBe(true);
+    expect(layout.unions.every(u => [...u.childKeys, ...u.parentKeys].every(k => byKey.has(k)))).toBe(true);
+  });
+
   it("groups repeated family rows by ID without dropping any source records or inventing self-pairs", async () => {
     const ds = await seedDataset();
     const original = ds.links.find(link => link.child === ds.meta.root)!;

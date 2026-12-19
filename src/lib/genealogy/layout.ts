@@ -53,7 +53,7 @@ export function computeLayout(d: Derived, root: string, hypothesis?: { roger: st
   const expanded = new Set<string>();
   // Merge duplicate appearances within these generations; preserve appearances at
   // different depths so each relationship stays in its correct generation column.
-  const deduplicatedGenerations = new Set([20, 26]);
+  const deduplicatedGenerations = new Set([19, 20, 21, 22, 26]);
   const generationCards = new Map<number, Map<string, Appearance>>();
   let seq = 0;
   const mk = (pid: string, depth: number, child: string | null, group: Appearance["group"]) => {
