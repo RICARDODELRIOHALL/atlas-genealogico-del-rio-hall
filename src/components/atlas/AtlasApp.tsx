@@ -18,6 +18,7 @@ import { atlasEdgeTypes } from "./LateConnector";
 import { Toolbar } from "./Toolbar";
 import { DirectAncestors } from "./DirectAncestors";
 import { RootGraphSign } from "./RootGraphSign";
+import { principalSiblingIds } from "@/lib/genealogy/direct-ancestors";
 
 const INITIAL_GENERATIONS = 5;
 const PALETTE = ["var(--branch-1)", "var(--branch-2)", "var(--branch-3)", "var(--branch-4)"];
@@ -290,13 +291,35 @@ function Atlas({ ds, setDs }: { ds: Dataset; setDs: (d: Dataset) => Promise<void
   const fitAll = useCallback(() => {
     setExpanded(true); resetFocus(); fitCards(fullLayout().apps, 450, true);
   }, [fitCards, fullLayout, resetFocus]);
+  const shellRef = useRef<HTMLDivElement>(null);
+  const designated = ds.meta.rootColumnIds ?? ds.meta.siblings;
+  const groupCards = useMemo(() => {
+    if (!expanded) return [];
+    return [ds.meta.root, ...principalSiblingIds(d, ds.meta.root, designated)].flatMap(id => {
+      const card = layout.byPerson.get(id)?.find(a => a.depth === 0 && !a.isRef);
+      return card ? [card] : [];
+    });
+  }, [expanded, d, ds.meta.root, designated, layout]);
   const locateRoot = useCallback(() => {
     const card = layout.byPerson.get(ds.meta.root)?.find(a => a.depth === 0 && !a.isRef);
     if (!card) return;
     setMode({ kind: "none" }); setFocusGraph(null); setHidden(new Set()); setSelected(null); setSelApp(card.key);
+    if (groupCards.length > 1) {
+      setSelApp(null);
+      setMode({ kind: "root", ids: groupCards.map(a => a.personId), label: "Hermanos del grupo principal" });
+      const left = Math.min(...groupCards.map(a => a.x));
+      const top = Math.min(...groupCards.map(a => a.y - a.height / 2));
+      const right = Math.max(...groupCards.map(a => a.x + a.width));
+      const bottom = Math.max(...groupCards.map(a => a.y + a.height / 2));
+      const headerHeight = shellRef.current?.querySelector(":scope > header")?.getBoundingClientRect().height ?? 0;
+      const topPadding = Math.max(window.innerWidth < 640 ? 205 : 155, Math.ceil(headerHeight) + 16);
+      void rf.fitBounds({ x: left, y: top, width: right - left, height: bottom - top },
+        { duration: 450, padding: { top: topPadding + "px", bottom: "24px", left: "22px", right: "22px" } });
+      return;
+    }
     const zoom = Math.min(1.1, (window.innerWidth - 32) / card.width);
     void rf.setCenter(card.x + card.width / 2, card.y, { zoom, duration: 450 });
-  }, [layout, ds.meta.root, rf]);
+  }, [layout, ds.meta.root, rf, groupCards]);
   const goRoot = useCallback(() => {
     setExpanded(false); resetFocus(); fitCards(compact.apps);
   }, [compact, fitCards, resetFocus]);
@@ -367,7 +390,7 @@ function Atlas({ ds, setDs }: { ds: Dataset; setDs: (d: Dataset) => Promise<void
   const signX = Math.min((rootCard?.x ?? 0) - 140, ...sideSigns.map(n => n.position.x + BRANCH_LABEL_W));
 
   return (
-    <div className="relative flex h-dvh w-full flex-col overflow-hidden bg-canvas" data-zoom={zoomLvl}>
+    <div ref={shellRef} className="relative flex h-dvh w-full flex-col overflow-hidden bg-canvas" data-zoom={zoomLvl}>
       <div className={`absolute inset-0 ${!expanded && d.byId.has(ds.meta.root) ? "opacity-0 pointer-events-none" : ""}`} inert={!expanded && d.byId.has(ds.meta.root)} aria-hidden={!expanded && d.byId.has(ds.meta.root) ? true : undefined}>
       <ReactFlow
         className={`atlas-flow${hl.size ? " dimmed" : ""}`}
@@ -381,11 +404,11 @@ function Atlas({ ds, setDs }: { ds: Dataset; setDs: (d: Dataset) => Promise<void
       >
         <Background variant={BackgroundVariant.Dots} gap={40} size={1.2} color="var(--canvas-dot)" />
         <MiniMap pannable zoomable className="!hidden md:!block" nodeColor={(n) => n.type === "person" ? ((n.className ?? "").includes("hl") || (n.className ?? "").includes("sel") ? "var(--gold)" : BRANCH_COLORS[(n.data as PersonNodeData).branch] ?? "var(--branch-other)") : "transparent"} maskColor="oklch(0.13 0.025 260 / 0.7)" />
-        {rootCard && <RootGraphSign label={d.byId.get(ds.meta.root)!.name} anchorX={signX} anchorY={signY} branchBands={sideSigns.map(n => [n.position.y, n.position.y + BRANCH_LABEL_H])} onLocate={locateRoot} />}
+        {rootCard && <RootGraphSign label={d.byId.get(ds.meta.root)!.name} groupCount={groupCards.length} anchorX={signX} anchorY={signY} branchBands={sideSigns.map(n => [n.position.y, n.position.y + BRANCH_LABEL_H])} onLocate={locateRoot} />}
       </ReactFlow>
       </div>
       <Toolbar ds={ds} d={d} layout={layout} branchList={branchList} hidden={hidden} setHidden={setHidden}
-        goTo={goTo} goRoot={goRoot} locateRoot={locateRoot} fitAll={fitAll} goGen={goGen} expanded={expanded} ancestorOverview={!expanded && d.byId.has(ds.meta.root)} getFullLayout={fullLayout} mode={mode} clearMode={() => { setMode({ kind: "none" }); setFocusGraph(null); }}
+        goTo={goTo} goRoot={goRoot} locateRoot={locateRoot} groupCount={groupCards.length} fitAll={fitAll} goGen={goGen} expanded={expanded} ancestorOverview={!expanded && d.byId.has(ds.meta.root)} getFullLayout={fullLayout} mode={mode} clearMode={() => { setMode({ kind: "none" }); setFocusGraph(null); }}
         setDs={setDs} selected={selected} />
       {!expanded && <DirectAncestors d={d} root={ds.meta.root} designated={ds.meta.rootColumnIds ?? ds.meta.siblings} openPerson={(id) => { setSelected(id); setSelApp(null); }} />}
       {ds.persons.length === 0 && <EmptyState onImport={() => document.getElementById("atlas-import-input")?.click()} />}

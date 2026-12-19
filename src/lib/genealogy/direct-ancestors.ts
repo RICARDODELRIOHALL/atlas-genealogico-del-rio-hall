@@ -27,3 +27,14 @@ export function directAncestorRows(d: Pick<Derived, "byId" | "parents">, root: s
   if (d.byId.has(root)) visit(root, 0, "sin-rama", new Set([root]));
   return rows;
 }
+
+export function principalSiblingIds(d: Pick<Derived, "byId" | "parents">, root: string, designated: readonly string[] = []) {
+  const parentIds = (id: string) => new Set(d.parents.get(id)?.map(link => link.parent));
+  const parents = parentIds(root);
+  if (!parents.size) return [];
+  return [...new Set(designated)].filter(id => {
+    if (id === root || !d.byId.has(id)) return false;
+    const theirs = parentIds(id);
+    return theirs.size === parents.size && [...parents].every(parent => theirs.has(parent));
+  });
+}

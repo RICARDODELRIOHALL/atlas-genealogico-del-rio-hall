@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { FAMILY_TREE_HEADING } from "@/lib/app-config";
 import type { Derived } from "@/lib/genealogy/types";
-import { ancestorSides, directAncestorRows } from "@/lib/genealogy/direct-ancestors";
+import { ancestorSides, directAncestorRows, principalSiblingIds } from "@/lib/genealogy/direct-ancestors";
 import { life } from "@/lib/genealogy/exporters";
 
 const sides = {
@@ -14,14 +14,7 @@ export function DirectAncestors({ d, root, designated, openPerson }: { d: Derive
   const rows = useMemo(() => directAncestorRows(d, root), [d, root]);
   const person = d.byId.get(root);
   if (!person) return null;
-  const parentIds = (id: string) => new Set(d.parents.get(id)?.map(link => link.parent));
-  const parents = parentIds(root);
-  const peers = [...new Set(designated ?? [])].flatMap(id => {
-    const relative = d.byId.get(id);
-    if (!relative || id === root || !parents.size) return [];
-    const theirs = parentIds(id);
-    return theirs.size === parents.size && [...parents].every(p => theirs.has(p)) ? [relative] : [];
-  });
+  const peers = principalSiblingIds(d, root, designated).map(id => d.byId.get(id)!);
   return (
     <main aria-labelledby="atlas-ancestor-title" className="min-h-0 flex-1 overflow-y-auto px-3 pb-10 sm:px-6">
       <div className="mx-auto max-w-5xl py-3 sm:py-6">

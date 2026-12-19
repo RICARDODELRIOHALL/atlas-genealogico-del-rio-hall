@@ -1,7 +1,7 @@
 import { useStore, useViewport } from "@xyflow/react";
 
-export function RootGraphSign({ label, anchorX, anchorY, branchBands, onLocate }: {
-  label: string; anchorX: number; anchorY: number; branchBands: [number, number][]; onLocate: () => void;
+export function RootGraphSign({ label, groupCount, anchorX, anchorY, branchBands, onLocate }: {
+  label: string; groupCount: number; anchorX: number; anchorY: number; branchBands: [number, number][]; onLocate: () => void;
 }) {
   const { x, y, zoom } = useViewport();
   const width = useStore(s => s.width);
@@ -23,12 +23,12 @@ export function RootGraphSign({ label, anchorX, anchorY, branchBands, onLocate }
   }
   const top = Math.min(height - signHeight - 12, Math.max(width < 640 ? 172 : 94, bottom - signHeight));
   return (
-    <button type="button" aria-label={`Centrar ficha principal: ${label}`}
+    <button type="button" aria-label={groupCount > 1 ? "Encuadrar hermanos del grupo principal" : `Centrar ficha principal: ${label}`}
       className="nodrag nopan absolute z-[5] rounded-md border-2 border-gold bg-card px-2.5 py-1.5 text-left shadow-lg hover:bg-accent focus-visible:ring-2 focus-visible:ring-gold"
       style={{ left, top, width: signWidth }}
       onClick={onLocate}>
-      <span className="block text-[10px] font-bold uppercase tracking-wide text-gold">Persona principal</span>
-      <span className="block break-words font-serif text-sm font-bold leading-tight text-gold sm:text-base">{label}</span>
+      <span className="block text-[10px] font-bold uppercase tracking-wide text-gold">{groupCount > 1 ? "Grupo principal" : "Persona principal"}</span>
+      <span className="block break-words font-serif text-sm font-bold leading-tight text-gold sm:text-base">{groupCount > 1 ? "Hermanos del grupo principal" : label}</span>
     </button>
   );
 }
