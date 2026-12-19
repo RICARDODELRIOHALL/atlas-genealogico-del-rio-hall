@@ -140,6 +140,13 @@
 .pcard { --b: var(--branch-other); width: 100%; height: 100%; min-width: 250px; border-radius: 6px; border: 1px solid var(--border);
   border-left: 3px solid var(--b); background: var(--card); color: var(--card-foreground); padding: 7px 10px; overflow: hidden;
   display: flex; flex-direction: column; justify-content: center; cursor: pointer; transition: border-color 150ms, box-shadow 150ms, background 150ms; }
+.pcard.with-portrait { position: relative; padding-left: 80px; }
+.pcard .node-portrait {
+  position: absolute; left: 10px; top: 50%; width: 56px; height: 76px;
+  transform: translateY(-50%); object-fit: contain; background: var(--card); border-radius: 4px;
+  border: 1px solid var(--gold); pointer-events: none;
+}
+[data-zoom="far"] .pcard.with-portrait .node-portrait { visibility: visible; }
 .pcard:hover { border-color: color-mix(in oklab, var(--gold) 50%, var(--border)); }
 .pcard[data-branch="Central"], .pcard[data-branch="Padres"] { --b: var(--gold); }
 .pcard.ref { border-style: dashed; background: color-mix(in oklab, var(--card) 70%, var(--canvas)); }
