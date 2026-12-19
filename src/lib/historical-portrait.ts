@@ -1,3 +1,5 @@
+import img11 from "@/assets/felipe-iii.jpg";
+import img12 from "@/assets/maria-de-brabante.jpg";
 import img9 from "@/assets/juan-sin-tierra.jpg";
 import img10 from "@/assets/isabel-de-angulema.jpg";
 import img7 from "@/assets/luis-viii.jpg";
@@ -46,6 +48,20 @@ const portraits: Readonly<Record<string, HistoricalPortrait>> = {
     caption: "Detalle de la efigie de Isabel de Angulema en la abadía real de Fontevraud, Francia.",
     source: "https://commons.wikimedia.org/wiki/File:IsabelledAngouleme.jpg",
     sourceLabel: "Foto: UAltmann / Wikimedia Commons · Dominio público",
+  },
+  "9HMM-VB6": {
+    url: img11,
+    alt: "Miniatura medieval de la coronación de Felipe III de Francia",
+    caption: "Coronación de Felipe III el Atrevido en las Grandes Crónicas de Francia. Bibliothèque nationale de France, manuscrito Français 73, fol. 298v.",
+    source: "https://commons.wikimedia.org/wiki/File:Couronnement_de_Philippe_III.jpg",
+    sourceLabel: "Bibliothèque nationale de France / Wikimedia Commons · Dominio público",
+  },
+  "2Z3H-71Z": {
+    url: img12,
+    alt: "Detalle de la coronación de María de Brabante",
+    caption: "Detalle de la coronación de María de Brabante, iluminada por Jean Fouquet en el siglo XV. Grandes Crónicas de Francia, BnF, manuscrito Français 6465, fol. 292.",
+    source: "https://commons.wikimedia.org/wiki/File:Maria_of_Brabant.jpg",
+    sourceLabel: "Bibliothèque nationale de France / Wikimedia Commons · Dominio público",
   },
   "LHWP-6YX": {
     url: img0,
