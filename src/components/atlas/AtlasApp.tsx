@@ -289,6 +289,13 @@ function Atlas({ ds, setDs }: { ds: Dataset; setDs: (d: Dataset) => Promise<void
   const fitAll = useCallback(() => {
     setExpanded(true); resetFocus(); fitCards(fullLayout().apps, 450, true);
   }, [fitCards, fullLayout, resetFocus]);
+  const locateRoot = useCallback(() => {
+    const card = layout.byPerson.get(ds.meta.root)?.find(a => a.depth === 0 && !a.isRef);
+    if (!card) return;
+    setMode({ kind: "none" }); setFocusGraph(null); setHidden(new Set()); setSelected(null); setSelApp(card.key);
+    const zoom = Math.min(1.1, (window.innerWidth - 32) / card.width);
+    void rf.setCenter(card.x + card.width / 2, card.y, { zoom, duration: 450 });
+  }, [layout, ds.meta.root, rf]);
   const goRoot = useCallback(() => {
     setExpanded(false); resetFocus(); fitCards(compact.apps);
   }, [compact, fitCards, resetFocus]);
@@ -371,7 +378,7 @@ function Atlas({ ds, setDs }: { ds: Dataset; setDs: (d: Dataset) => Promise<void
       </ReactFlow>
       </div>
       <Toolbar ds={ds} d={d} layout={layout} branchList={branchList} hidden={hidden} setHidden={setHidden}
-        goTo={goTo} goRoot={goRoot} fitAll={fitAll} goGen={goGen} expanded={expanded} ancestorOverview={!expanded && d.byId.has(ds.meta.root)} getFullLayout={fullLayout} mode={mode} clearMode={() => { setMode({ kind: "none" }); setFocusGraph(null); }}
+        goTo={goTo} goRoot={goRoot} locateRoot={locateRoot} fitAll={fitAll} goGen={goGen} expanded={expanded} ancestorOverview={!expanded && d.byId.has(ds.meta.root)} getFullLayout={fullLayout} mode={mode} clearMode={() => { setMode({ kind: "none" }); setFocusGraph(null); }}
         setDs={setDs} selected={selected} />
       {!expanded && <DirectAncestors d={d} root={ds.meta.root} designated={ds.meta.rootColumnIds ?? ds.meta.siblings} openPerson={(id) => { setSelected(id); setSelApp(null); }} />}
       {ds.persons.length === 0 && <EmptyState onImport={() => document.getElementById("atlas-import-input")?.click()} />}

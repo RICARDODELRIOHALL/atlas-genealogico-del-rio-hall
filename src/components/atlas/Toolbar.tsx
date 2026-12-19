@@ -18,7 +18,7 @@ const norm = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").t
 
 export function Toolbar(props: {
   ds: Dataset; d: Derived; layout: LayoutResult; branchList: string[]; hidden: Set<string>; setHidden: (s: Set<string>) => void;
-  goTo: (id: string) => void; goRoot: () => void; fitAll: () => void; goGen: (g: number) => void; expanded: boolean; ancestorOverview?: boolean; getFullLayout: () => LayoutResult;
+  goTo: (id: string) => void; goRoot: () => void; locateRoot: () => void; fitAll: () => void; goGen: (g: number) => void; expanded: boolean; ancestorOverview?: boolean; getFullLayout: () => LayoutResult;
   mode: { kind: string; label?: string }; clearMode: () => void; setDs: (d: Dataset) => Promise<void>; selected: string | null;
 }) {
   const { ds, d, layout } = props;
@@ -54,10 +54,19 @@ export function Toolbar(props: {
   return (
     <>
       <header className={`pointer-events-none z-10 flex flex-wrap items-start gap-2 p-3 ${props.ancestorOverview ? "relative shrink-0 border-b border-border bg-canvas" : "absolute inset-x-0 top-0"}`}>
+        {props.expanded && rootPerson ? (
+          <button type="button" onClick={props.locateRoot} aria-label={`Localizar persona principal: ${rootPerson.name}`}
+            className="pointer-events-auto w-full max-w-full rounded-lg border-2 border-gold/80 bg-card px-3 py-2 text-left shadow-md hover:bg-accent focus-visible:ring-2 focus-visible:ring-gold sm:w-fit sm:max-w-72">
+            <span className="block text-[11px] font-bold uppercase tracking-wide text-gold">Persona principal</span>
+            <span className="block break-words font-serif text-base font-bold leading-tight text-foreground sm:text-xl">{rootPerson.name}</span>
+            <span className="block text-xs text-gold">Centrar en el árbol</span>
+          </button>
+        ) : (
         <div className="pointer-events-auto mr-2 hidden rounded-md border border-border bg-card/90 px-3 py-1.5 backdrop-blur lg:block">
           <div className="font-serif text-lg font-semibold leading-none text-gold">{APP_CONFIG.appName}</div>
           <div className="text-[10px] uppercase tracking-[0.25em] text-muted-foreground">Plantilla reutilizable</div>
         </div>
+        )}
         <div className="pointer-events-auto relative w-full max-w-sm flex-1 sm:w-80 sm:flex-none">
           <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
           <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Nombre, apellido, ID o «G12»" className="bg-card/90 pl-8 backdrop-blur" aria-label="Buscar persona" />
