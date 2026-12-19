@@ -373,7 +373,7 @@ function Atlas({ ds, setDs }: { ds: Dataset; setDs: (d: Dataset) => Promise<void
       <Toolbar ds={ds} d={d} layout={layout} branchList={branchList} hidden={hidden} setHidden={setHidden}
         goTo={goTo} goRoot={goRoot} fitAll={fitAll} goGen={goGen} expanded={expanded} ancestorOverview={!expanded && d.byId.has(ds.meta.root)} getFullLayout={fullLayout} mode={mode} clearMode={() => { setMode({ kind: "none" }); setFocusGraph(null); }}
         setDs={setDs} selected={selected} />
-      {!expanded && <DirectAncestors d={d} root={ds.meta.root} openPerson={(id) => { setSelected(id); setSelApp(null); }} />}
+      {!expanded && <DirectAncestors d={d} root={ds.meta.root} designated={ds.meta.rootColumnIds ?? ds.meta.siblings} openPerson={(id) => { setSelected(id); setSelApp(null); }} />}
       {ds.persons.length === 0 && <EmptyState onImport={() => document.getElementById("atlas-import-input")?.click()} />}
       <Dialog open={!!pairPreview} onOpenChange={open => { if (!open) setPairPreview(null); }}>
         <DialogContent>

@@ -9,18 +9,41 @@ const sides = {
   "sin-rama": { label: "Rama sin identificar", tone: "border-border bg-card" },
 };
 
-export function DirectAncestors({ d, root, openPerson }: { d: Derived; root: string; openPerson: (id: string) => void }) {
+export function DirectAncestors({ d, root, designated, openPerson }: { d: Derived; root: string; designated?: string[]; openPerson: (id: string) => void }) {
   const rows = useMemo(() => directAncestorRows(d, root), [d, root]);
   const person = d.byId.get(root);
   if (!person) return null;
+  const parentIds = (id: string) => new Set(d.parents.get(id)?.map(link => link.parent));
+  const parents = parentIds(root);
+  const peers = [...new Set(designated ?? [])].flatMap(id => {
+    const relative = d.byId.get(id);
+    if (!relative || id === root || !parents.size) return [];
+    const theirs = parentIds(id);
+    return theirs.size === parents.size && [...parents].every(p => theirs.has(p)) ? [relative] : [];
+  });
   return (
     <main aria-labelledby="atlas-ancestor-title" className="min-h-0 flex-1 overflow-y-auto px-3 pb-10 sm:px-6">
       <div className="mx-auto max-w-5xl py-3 sm:py-6">
         <h1 id="atlas-ancestor-title" className="break-words font-serif text-2xl font-semibold text-gold sm:text-4xl">Antepasados directos de {person.name}</h1>
         <p className="mt-2 text-sm text-muted-foreground">De padres a tatarabuelos. Toca un nombre para abrir su ficha.</p>
-        <button type="button" onClick={() => openPerson(root)} className="mt-4 rounded-md border border-gold/50 bg-card px-3 py-2 text-left text-sm hover:bg-accent">
-          <span className="block text-xs font-medium text-gold">Persona principal</span><span>{person.name}</span>
-        </button>
+        <section aria-label={peers.length ? "Grupo principal" : "Persona principal"} className="mt-4 rounded-xl border border-gold/60 bg-card p-3 sm:p-5">
+          <button type="button" onClick={() => openPerson(root)} className="block w-full rounded-md border border-gold/50 bg-gold/10 p-3 text-left hover:bg-accent focus-visible:ring-2 focus-visible:ring-gold sm:p-4">
+            <span className="block text-xs font-semibold uppercase tracking-wide text-gold">Persona principal</span>
+            <span className="block break-words font-serif text-xl font-semibold sm:text-2xl">{person.name}</span>
+            {life(person) && <span className="block text-sm text-muted-foreground">{life(person)}</span>}
+          </button>
+          {!!peers.length && <>
+            <h2 className="mb-2 mt-4 text-sm font-semibold text-gold">Hermanos del grupo principal</h2>
+            <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+              {peers.map(p => <li key={p.id} className="min-w-0">
+                <button type="button" onClick={() => openPerson(p.id)} className="block h-full w-full break-words rounded-md border border-gold/40 bg-gold/5 p-3 text-left hover:bg-accent focus-visible:ring-2 focus-visible:ring-gold">
+                  <span className="block font-serif text-lg font-semibold">{p.name}</span>
+                  {life(p) && <span className="block text-sm text-muted-foreground">{life(p)}</span>}
+                </button>
+              </li>)}
+            </ul>
+          </>}
+        </section>
         {rows.map(({ label, groups }, index) => (
           <section key={label} aria-labelledby={`atlas-anc-${index}`} className="mt-6 border-t border-border pt-3">
             <h2 id={`atlas-anc-${index}`} className="mb-2 font-serif text-xl font-semibold text-gold">{label}</h2>
