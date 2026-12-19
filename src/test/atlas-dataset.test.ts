@@ -25,6 +25,19 @@ describe("Generated genealogy application", () => {
     expect(ds.unions).toHaveLength(749);
   });
 
+  it("limits the initial view to four generations without changing the full graph", async () => {
+    const ds = await seedDataset();
+    const d = derive(ds);
+    const compact = computeLayout(d, ds.meta.root, null, 4);
+    const complete = computeLayout(d, ds.meta.root);
+    const keys = new Set(compact.apps.map(a => a.key));
+    expect(compact.columns.map(c => c.gen)).toEqual([1, 2, 3, 4]);
+    expect(compact.apps.every(a => a.gen <= 4)).toBe(true);
+    expect(compact.unions.every(u => [...u.childKeys, ...u.parentKeys].every(k => keys.has(k)))).toBe(true);
+    expect(complete.apps.length).toBeGreaterThan(compact.apps.length);
+    expect(complete.latePaths).not.toEqual({});
+  });
+
   it("includes the two user-authorized siblings and links them to I1's recorded parents", async () => {
     const ds = await seedDataset();
     const alberto = ds.persons.find((person) => person.id === "I3963");

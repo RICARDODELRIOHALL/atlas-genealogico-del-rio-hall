@@ -5,6 +5,7 @@ import "@xyflow/react/dist/style.css";
 import { toast } from "sonner";
 import { Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { derive, ancestorsOf, descendantsOf, findPath, lancasterHypothesis } from "@/lib/genealogy/derive";
 import { computeLayout, CARD_H, CARD_W } from "@/lib/genealogy/layout";
 import { loadDataset, prepareBundledUpdate, saveDataset, saveDatasetWithBackup, seedDataset } from "@/lib/genealogy/store";
@@ -16,6 +17,7 @@ import { PersonPanel } from "./PersonPanel";
 import { atlasEdgeTypes } from "./LateConnector";
 import { Toolbar } from "./Toolbar";
 
+const INITIAL_GENERATIONS = 4;
 const PALETTE = ["var(--branch-1)", "var(--branch-2)", "var(--branch-3)", "var(--branch-4)"];
 type Mode = { kind: "none" } | { kind: "anc" | "desc" | "root" | "path"; ids: string[]; label: string };
 
@@ -75,7 +77,14 @@ function Atlas({ ds, setDs }: { ds: Dataset; setDs: (d: Dataset) => Promise<void
   const rf = useReactFlow();
   const d = useMemo(() => derive(ds), [ds]);
   const hypothesis = useMemo(() => lancasterHypothesis(d, ds.meta.appliedUpdates), [d, ds.meta.appliedUpdates]);
-  const layout = useMemo(() => computeLayout(d, ds.meta.root, hypothesis), [d, ds.meta.root, hypothesis]);
+  const [expanded, setExpanded] = useState(false);
+  const [pairPreview, setPairPreview] = useState<{ ids: string[]; label: string } | null>(null);
+  const compact = useMemo(() => computeLayout(d, ds.meta.root, hypothesis, INITIAL_GENERATIONS), [d, ds.meta.root, hypothesis]);
+  const fullLayout = useMemo(() => {
+    let cached: ReturnType<typeof computeLayout> | undefined;
+    return () => cached ??= computeLayout(d, ds.meta.root, hypothesis);
+  }, [d, ds.meta.root, hypothesis]);
+  const layout = expanded ? fullLayout() : compact;
   const [selected, setSelected] = useState<string | null>(null);
   const [selApp, setSelApp] = useState<string | null>(null);
   const [mode, setMode] = useState<Mode>({ kind: "none" });
@@ -112,14 +121,14 @@ function Atlas({ ds, setDs }: { ds: Dataset; setDs: (d: Dataset) => Promise<void
     const top = layout.bounds.minY;
     for (const c of layout.columns) n.push({ id: `g${c.gen}`, type: "glabel", position: { x: c.x, y: top - GEN_LABEL_H - 80 },
       width: CARD_W, height: GEN_LABEL_H, draggable: false, selectable: false, data: { gen: c.gen, count: c.count } });
-    for (const a of layout.apps) if (a.depth === 2 && a.group === "main") {
+    for (const a of layout.apps) if (expanded && a.depth === 2 && a.group === "main") {
       const b = appBranch.get(a.key)!;
       n.push({ id: `b${a.key}`, type: "blabel", position: { x: layout.bounds.minX - BRANCH_LABEL_W - 180, y: a.y - BRANCH_LABEL_H / 2 },
         width: BRANCH_LABEL_W, height: BRANCH_LABEL_H, draggable: false, selectable: false,
         data: { label: b, color: BRANCH_COLORS[b] ?? "var(--branch-other)" } });
     }
     return n;
-  }, [layout, d, appBranch, BRANCH_COLORS]);
+  }, [layout, d, appBranch, BRANCH_COLORS, expanded]);
   const baseEdges = useMemo<Edge[]>(() => {
     const e: Edge[] = [];
     const people = new Map(layout.apps.map((a) => [a.key, a.personId]));
@@ -166,20 +175,26 @@ function Atlas({ ds, setDs }: { ds: Dataset; setDs: (d: Dataset) => Promise<void
 
   const goTo = useCallback((pid: string, appKey?: string) => {
     setFocusGraph(null); setMode({ kind: "none" });
-    const apps = layout.byPerson.get(pid);
+    let apps = layout.byPerson.get(pid);
+    if (!apps?.length && !expanded) {
+      apps = fullLayout().byPerson.get(pid);
+      if (apps?.length) setExpanded(true);
+    }
     if (!apps?.length) { if (d.byId.has(pid)) { setSelected(pid); setSelApp(null); } return; }
     const a = (appKey && apps.find((candidate) => candidate.key === appKey)) || apps.find((candidate) => !candidate.isRef) || apps[0];
     setSelected(pid); setSelApp(a.key);
-    rf.setCenter(a.x + CARD_W / 2, a.y, { zoom: Math.max(rf.getZoom(), 0.9), duration: 900 });
-  }, [layout, rf, d]);
+    setHidden(new Set());
+    rf.setCenter(a.x + a.width / 2, a.y, { zoom: Math.max(rf.getZoom(), 0.9), duration: 500 });
+  }, [layout, rf, d, expanded, fullLayout]);
   const focusParentage = useCallback((childId: string, parentId: string, childKey?: string | null) => {
-    const child = (childKey && layout.apps.find((a) => a.key === childKey && a.personId === childId))
-      || layout.byPerson.get(childId)?.find((a) => !a.isRef)
-      || layout.byPerson.get(childId)?.[0];
-    const parent = child?.parentKeys.map((key) => layout.apps.find((a) => a.key === key)).find((a) => a?.personId === parentId);
+    const shown = expanded ? layout : fullLayout();
+    const child = (childKey && shown.apps.find((a) => a.key === childKey && a.personId === childId))
+      || shown.byPerson.get(childId)?.find((a) => !a.isRef)
+      || shown.byPerson.get(childId)?.[0];
+    const parent = child?.parentKeys.map((key) => shown.apps.find((a) => a.key === key)).find((a) => a?.personId === parentId);
     if (!child || !parent) { goTo(parentId); return; }
-    const family = layout.unions.find((union) => union.childKeys.includes(child.key) && union.parentKeys.includes(parent.key));
-    const parents = family?.parentKeys.map((key) => layout.apps.find((a) => a.key === key)).filter(Boolean) ?? [parent];
+    const family = shown.unions.find((union) => union.childKeys.includes(child.key) && union.parentKeys.includes(parent.key));
+    const parents = family?.parentKeys.map((key) => shown.apps.find((a) => a.key === key)).filter(Boolean) ?? [parent];
     const parentIds = parents.map((entry) => entry!.personId);
     const childName = d.byId.get(childId)?.name ?? childId;
     const parentNames = parents.map((entry) => {
@@ -190,7 +205,7 @@ function Atlas({ ds, setDs }: { ds: Dataset; setDs: (d: Dataset) => Promise<void
     const seen = new Set([child.key]);
     let current = child;
     while (current.childKey && !seen.has(current.childKey)) {
-      const next = layout.apps.find((a) => a.key === current.childKey);
+      const next = shown.apps.find((a) => a.key === current.childKey);
       if (!next) break;
       routeApps.push(next);
       seen.add(next.key);
@@ -206,7 +221,7 @@ function Atlas({ ds, setDs }: { ds: Dataset; setDs: (d: Dataset) => Promise<void
     for (let i = 0; i < routeApps.length - 1; i++) {
       const ancestor = routeApps[i]!;
       const descendant = routeApps[i + 1]!;
-      const routeFamily = layout.unions.find((union) => union.childKeys.includes(descendant.key) && union.parentKeys.includes(ancestor.key));
+      const routeFamily = shown.unions.find((union) => union.childKeys.includes(descendant.key) && union.parentKeys.includes(ancestor.key));
       if (!routeFamily) continue;
       edgeIds.add(`e${routeFamily.key}-${descendant.key}`);
       nodeKeys.add(descendant.key);
@@ -218,6 +233,7 @@ function Atlas({ ds, setDs }: { ds: Dataset; setDs: (d: Dataset) => Promise<void
       ? `Rama completa resaltada hasta ${rootName} (${routeApps.length - 1} vínculos). Progenitores de ${childName}: ${parentNames.join(" + ")}`
       : `Progenitores de ${childName}: ${parentNames.join(" + ")}`;
     setMode({ kind: "path", ids: routeIds, label });
+    setExpanded(true);
     setFocusGraph({ edgeIds, nodeKeys });
     const visibleRoute = routeApps.slice(0, Math.min(routeApps.length, 3));
     const familyAndRoute = [...visibleRoute, ...parents];
@@ -227,16 +243,17 @@ function Atlas({ ds, setDs }: { ds: Dataset; setDs: (d: Dataset) => Promise<void
     const maxY = Math.max(...familyAndRoute.map((a) => a!.y + a!.height / 2)) + 70;
     rf.fitBounds({ x: minX, y: minY, width: maxX - minX, height: maxY - minY }, { duration: 850, padding: 0.1 });
     setSelected(null); setSelApp(null);
-  }, [layout, d, ds.meta.root, goTo, rf, hypothesis]);
+  }, [layout, expanded, fullLayout, d, ds.meta.root, goTo, rf, hypothesis]);
   const showLancasterHypothesis = useCallback(() => {
     if (!hypothesis) return;
-    const map = new Map(layout.apps.map((a) => [a.key, a]));
-    for (const roger of layout.byPerson.get(hypothesis.roger) ?? []) {
-      const couple = layout.unions.find((u) => u.childKeys.includes(roger.key) && u.parentKeys.some((k) => map.get(k)?.personId === hypothesis.maud));
+    const shown = fullLayout();
+    const map = new Map(shown.apps.map((a) => [a.key, a]));
+    for (const roger of shown.byPerson.get(hypothesis.roger) ?? []) {
+      const couple = shown.unions.find((u) => u.childKeys.includes(roger.key) && u.parentKeys.some((k) => map.get(k)?.personId === hypothesis.maud));
       const maud = couple?.parentKeys.map((k) => map.get(k)).find((n) => n?.personId === hypothesis.maud);
-      const grandparents = layout.unions.find((u) => maud && u.childKeys.includes(maud.key) && u.parentKeys.some((k) => map.get(k)?.personId === hypothesis.henry));
+      const grandparents = shown.unions.find((u) => maud && u.childKeys.includes(maud.key) && u.parentKeys.some((k) => map.get(k)?.personId === hypothesis.henry));
       if (!couple || !maud || !grandparents) continue;
-      const descendants = layout.unions.find((u) => u.parentKeys.includes(roger.key) && u.parentKeys.some((k) => map.get(k)?.personId === hypothesis.aline));
+      const descendants = shown.unions.find((u) => u.parentKeys.includes(roger.key) && u.parentKeys.some((k) => map.get(k)?.personId === hypothesis.aline));
       const families = [couple, grandparents, ...(descendants ? [descendants] : [])];
       const nodeKeys = new Set([roger.key, maud.key, ...families.flatMap((u) => u.parentKeys)]);
       const edgeIds = new Set(families.flatMap((u) => [...u.parentKeys, ...u.childKeys.filter((key) => nodeKeys.has(key))].map((key) => `e${u.key}-${key}`)));
@@ -245,6 +262,7 @@ function Atlas({ ds, setDs }: { ds: Dataset; setDs: (d: Dataset) => Promise<void
       const minY = Math.min(...cards.map((c) => c.y - c.height / 2)) - 45;
       const maxX = Math.max(...cards.map((c) => c.x + c.width)) + 40;
       const maxY = Math.max(...cards.map((c) => c.y + c.height / 2)) + 45;
+      setExpanded(true);
       setHidden(new Set());
       setMode({ kind: "path", ids: cards.map((c) => c.personId), label: "Ruta de FamilySearch hasta Henry de Lancaster · vínculo materno no confirmado" });
       setFocusGraph({ edgeIds, nodeKeys });
@@ -253,35 +271,75 @@ function Atlas({ ds, setDs }: { ds: Dataset; setDs: (d: Dataset) => Promise<void
       return;
     }
     toast.info("Esta ruta no está en el encuadre de la persona central actual.");
-  }, [hypothesis, layout, rf]);
-  const fitAll = useCallback(() => rf.fitView({ duration: 900, padding: { top: "140px", bottom: "24px", left: "24px", right: "24px" }, minZoom: 0.005 }), [rf]);
-  const goRoot = useCallback(() => goTo(ds.meta.root), [goTo, ds.meta.root]);
+  }, [hypothesis, fullLayout, rf]);
+  const fitCards = useCallback((cards: ReturnType<typeof computeLayout>["apps"], duration = 450, includeBranchLabels = false) => {
+    if (!cards.length) return;
+    const x = Math.min(...cards.map(a => a.x)) - (includeBranchLabels ? BRANCH_LABEL_W + 215 : 35);
+    const y = Math.min(...cards.map(a => a.y - a.height / 2)) - 75;
+    const right = Math.max(...cards.map(a => a.x + a.width)) + 35;
+    const bottom = Math.max(...cards.map(a => a.y + a.height / 2)) + 75;
+    void rf.fitBounds({ x, y, width: right - x, height: bottom - y }, {
+      duration, padding: { top: "136px", bottom: "40px", left: "22px", right: "22px" }
+    });
+  }, [rf]);
+  const resetFocus = useCallback(() => {
+    setMode({ kind: "none" }); setFocusGraph(null); setHidden(new Set()); setSelected(null); setSelApp(null);
+  }, []);
+  const fitAll = useCallback(() => {
+    setExpanded(true); resetFocus(); fitCards(fullLayout().apps, 450, true);
+  }, [fitCards, fullLayout, resetFocus]);
+  const goRoot = useCallback(() => {
+    setExpanded(false); resetFocus(); fitCards(compact.apps);
+  }, [compact, fitCards, resetFocus]);
+
+  const showPair = (first: string, second: string, label: string) => {
+    const find = (shown: ReturnType<typeof computeLayout>) => {
+      const byKey = new Map(shown.apps.map(a => [a.key, a]));
+      const options = shown.unions.flatMap(union => {
+        const parents = union.parentKeys.map(k => byKey.get(k));
+        const a = parents.find(p => p?.personId === first);
+        const b = parents.find(p => p?.personId === second);
+        return a && b ? [{ union, a, b }] : [];
+      });
+      return options.find(p => p.a.key === selApp) ?? options[0];
+    };
+    let match = find(layout);
+    if (!match && !expanded) { match = find(fullLayout()); if (match) setExpanded(true); }
+    if (!match) { setPairPreview({ ids: [first, second], label }); return; }
+    const { union, a, b } = match;
+    resetFocus();
+    setMode({ kind: "path", ids: [first, second], label });
+    setFocusGraph({ nodeKeys: new Set([a.key, b.key]), edgeIds: new Set(["e" + union.key + "-" + a.key, "e" + union.key + "-" + b.key]) });
+    fitCards([a, b]);
+  };
   const prevRoot = useRef(ds.meta.root);
   useEffect(() => {
     if (prevRoot.current === ds.meta.root) return;
     prevRoot.current = ds.meta.root;
-    if (ds.meta.root) setTimeout(() => goTo(ds.meta.root), 50);
-  }, [ds.meta.root, goTo]);
+    if (ds.meta.root) goRoot();
+  }, [ds.meta.root, goRoot]);
   const goGen = useCallback((g: number) => {
-    const c = layout.columns.find((c) => c.gen === g); if (!c) return;
-    rf.fitBounds({ x: c.x - 40, y: c.minY - 400, width: CARD_W + 80, height: c.maxY - c.minY + 800 }, { duration: 900, padding: 0.05 });
-  }, [layout, rf]);
+    const shown = g > INITIAL_GENERATIONS ? fullLayout() : layout;
+    if (!shown.columns.some(c => c.gen === g)) return;
+    if (g > INITIAL_GENERATIONS) setExpanded(true);
+    resetFocus();
+    fitCards(shown.apps.filter(a => a.gen === g));
+  }, [layout, fullLayout, fitCards, resetFocus]);
 
-  const onInit = useCallback(() => {
-    const r = layout.byPerson.get(ds.meta.root)?.[0];
-    if (r) rf.setCenter(r.x + CARD_W / 2, r.y, { zoom: 0.75 });
-  }, [rf, layout, ds.meta.root]);
+  const onInit = useCallback(() => fitCards(compact.apps, 0), [fitCards, compact]);
   const onMove = useCallback((_: unknown, vp: Viewport) => {
     const lvl = vp.zoom < 0.22 ? "far" : vp.zoom < 0.6 ? "mid" : "near";
     setZoomLvl((o) => (o === lvl ? o : lvl));
   }, []);
 
   const actions = {
-    anc: (id: string) => setMode({ kind: "anc", ids: [id, ...ancestorsOf(d, id)], label: `Ascendencia de ${d.byId.get(id)!.name}` }),
-    desc: (id: string) => setMode({ kind: "desc", ids: [id, ...descendantsOf(d, id)], label: `Descendencia de ${d.byId.get(id)!.name}` }),
+    showPair,
+    anc: (id: string) => { setExpanded(true); setFocusGraph(null); setMode({ kind: "anc", ids: [id, ...ancestorsOf(d, id)], label: `Ascendencia de ${d.byId.get(id)!.name}` }); },
+    desc: (id: string) => { setExpanded(true); setFocusGraph(null); setMode({ kind: "desc", ids: [id, ...descendantsOf(d, id)], label: `Descendencia de ${d.byId.get(id)!.name}` }); },
     toRoot: (id: string) => {
       const p = findPath(d, id, ds.meta.root);
       if (!p) return toast.error("No existe una ruta demostrable hasta la persona central.");
+      setExpanded(true); setFocusGraph(null);
       setMode({ kind: "root", ids: p, label: `Ruta hasta la persona central (${p.length - 1} vínculos)` });
     },
     rootId: ds.meta.root,
@@ -289,6 +347,7 @@ function Atlas({ ds, setDs }: { ds: Dataset; setDs: (d: Dataset) => Promise<void
     path: (a: string, b: string) => {
       const p = findPath(d, a, b);
       if (!p) { toast.error("No existe una ruta demostrable entre estas dos personas en los datos."); return null; }
+      setExpanded(true); setFocusGraph(null);
       setMode({ kind: "path", ids: p, label: `Ruta: ${d.byId.get(a)!.name} → ${d.byId.get(b)!.name}` }); return p;
     },
   };
@@ -309,11 +368,20 @@ function Atlas({ ds, setDs }: { ds: Dataset; setDs: (d: Dataset) => Promise<void
         <MiniMap pannable zoomable className="!hidden md:!block" nodeColor={(n) => n.type === "person" ? ((n.className ?? "").includes("hl") || (n.className ?? "").includes("sel") ? "var(--gold)" : BRANCH_COLORS[(n.data as PersonNodeData).branch] ?? "var(--branch-other)") : "transparent"} maskColor="oklch(0.13 0.025 260 / 0.7)" />
       </ReactFlow>
       <Toolbar ds={ds} d={d} layout={layout} branchList={branchList} hidden={hidden} setHidden={setHidden}
-        goTo={goTo} goRoot={goRoot} fitAll={fitAll} goGen={goGen} mode={mode} clearMode={() => { setMode({ kind: "none" }); setFocusGraph(null); }}
+        goTo={goTo} goRoot={goRoot} fitAll={fitAll} goGen={goGen} expanded={expanded} getFullLayout={fullLayout} mode={mode} clearMode={() => { setMode({ kind: "none" }); setFocusGraph(null); }}
         setDs={setDs} selected={selected} />
       {ds.persons.length === 0 && <EmptyState onImport={() => document.getElementById("atlas-import-input")?.click()} />}
+      <Dialog open={!!pairPreview} onOpenChange={open => { if (!open) setPairPreview(null); }}>
+        <DialogContent>
+          <DialogTitle>{pairPreview?.label}</DialogTitle>
+          <DialogDescription>Las fichas no comparten un punto de unión visible en este árbol.</DialogDescription>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {pairPreview?.ids.map(id => <div key={id} className="rounded border border-gold/60 p-3 text-sm">{d.byId.get(id)?.name}</div>)}
+          </div>
+        </DialogContent>
+      </Dialog>
       {selected && d.byId.has(selected) && (
-        <PersonPanel d={d} id={selected} appCount={layout.byPerson.get(selected)?.length ?? 0} onClose={() => { setSelected(null); setSelApp(null); }}
+        <PersonPanel key={selected} registeredPairs={ds.unions ?? []} d={d} id={selected} appCount={layout.byPerson.get(selected)?.length ?? 0} onClose={() => { setSelected(null); setSelApp(null); }}
           goTo={goTo} actions={actions} pathFrom={pathFrom} setPathFrom={setPathFrom} appearanceKey={selApp} focusParentage={focusParentage} hypothesis={hypothesis} showLancasterHypothesis={showLancasterHypothesis} />
       )}
     </div>

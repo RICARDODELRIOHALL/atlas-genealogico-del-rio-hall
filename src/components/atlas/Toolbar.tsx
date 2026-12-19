@@ -18,11 +18,12 @@ const norm = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").t
 
 export function Toolbar(props: {
   ds: Dataset; d: Derived; layout: LayoutResult; branchList: string[]; hidden: Set<string>; setHidden: (s: Set<string>) => void;
-  goTo: (id: string) => void; goRoot: () => void; fitAll: () => void; goGen: (g: number) => void;
+  goTo: (id: string) => void; goRoot: () => void; fitAll: () => void; goGen: (g: number) => void; expanded: boolean; getFullLayout: () => LayoutResult;
   mode: { kind: string; label?: string }; clearMode: () => void; setDs: (d: Dataset) => Promise<void>; selected: string | null;
 }) {
   const { ds, d, layout } = props;
   const [q, setQ] = useState("");
+  const [genOpen, setGenOpen] = useState(false);
   const [open, setOpen] = useState<null | "stats">(null);
   const [pending, setPending] = useState<PendingImport | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -72,11 +73,11 @@ export function Toolbar(props: {
           )}
         </div>
         <div className="pointer-events-auto flex flex-wrap gap-1.5">
-          <Button size="sm" variant="secondary" onClick={props.goRoot} title={`Volver a ${d.byId.get(ds.meta.root)?.name ?? "la persona central"}`}><Home className="h-4 w-4 sm:mr-1" /><span className="hidden sm:inline">Persona central</span></Button>
-          <Button size="sm" variant="secondary" onClick={props.fitAll} title="Encuadrar todo"><Maximize className="h-4 w-4 sm:mr-1" /><span className="hidden sm:inline">Todo</span></Button>
-          <Select onValueChange={(v) => props.goGen(Number(v))}>
+          <Button size="sm" variant="secondary" onClick={props.goRoot} aria-label="Volver al inicio" title={`Volver a ${d.byId.get(ds.meta.root)?.name ?? "la persona central"}`}><Home className="h-4 w-4 sm:mr-1" /><span className="hidden sm:inline">Inicio</span></Button>
+          <Button size="sm" variant="secondary" onClick={props.expanded ? props.goRoot : props.fitAll}><Maximize className="mr-1 h-4 w-4" />{props.expanded ? "4 generaciones" : "Ver árbol completo"}</Button>
+          <Select onOpenChange={setGenOpen} onValueChange={(v) => props.goGen(Number(v))}>
             <SelectTrigger className="h-8 w-[92px] bg-secondary text-xs"><SelectValue placeholder="Gen." /></SelectTrigger>
-            <SelectContent>{layout.columns.map((c) => <SelectItem key={c.gen} value={String(c.gen)}>G{c.gen} · {c.count}</SelectItem>)}</SelectContent>
+            <SelectContent>{(genOpen ? props.getFullLayout() : layout).columns.map((c) => <SelectItem key={c.gen} value={String(c.gen)}>G{c.gen} · {c.count}</SelectItem>)}</SelectContent>
           </Select>
           <DropdownMenu>
             <DropdownMenuTrigger asChild><Button size="sm" variant="secondary"><Layers className="h-4 w-4 sm:mr-1" /><span className="hidden sm:inline">Ramas</span></Button></DropdownMenuTrigger>
@@ -116,7 +117,7 @@ export function Toolbar(props: {
           <button onClick={props.clearMode} aria-label="Quitar resaltado"><X className="h-4 w-4" /></button>
         </div>
       )}
-      <StatsDialog open={open === "stats"} onOpenChange={(o) => setOpen(o ? "stats" : null)} ds={ds} d={d} layout={layout} />
+      {open === "stats" && <StatsDialog open onOpenChange={(o) => setOpen(o ? "stats" : null)} ds={ds} d={d} layout={props.getFullLayout()} />}
       <ImportDialog pending={pending} onClose={() => setPending(null)} ds={ds} setDs={props.setDs} />
     </>
   );
