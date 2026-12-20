@@ -1,3 +1,6 @@
+import family0 from "@/assets/retrato-kcvc-k45.jpg";
+import family1 from "@/assets/retrato-kd32-dx8.jpg";
+import family2 from "@/assets/retrato-l2sn-mvd.jpg";
 import img11 from "@/assets/felipe-iii.jpg";
 import img12 from "@/assets/maria-de-brabante.jpg";
 import img9 from "@/assets/juan-sin-tierra.jpg";
@@ -21,6 +24,27 @@ interface HistoricalPortrait {
 }
 
 const portraits: Readonly<Record<string, HistoricalPortrait>> = {
+  "KCVC-K45": {
+    url: family0,
+    alt: "Fotografía familiar de Miguel Ángel Huidobro Azúa",
+    caption: "Fotografía del archivo familiar aportada por Ricardo del Río.",
+    source: "https://www.familysearch.org/es/tree/person/KCVC-K45",
+    sourceLabel: "Archivo familiar del Río · ficha en FamilySearch",
+  },
+  "KD32-DX8": {
+    url: family1,
+    alt: "Fotografía familiar de Luz Edelmira Cano Romero",
+    caption: "Fotografía del archivo familiar aportada por Ricardo del Río.",
+    source: "https://www.familysearch.org/es/tree/person/KD32-DX8",
+    sourceLabel: "Archivo familiar del Río · ficha en FamilySearch",
+  },
+  "L2SN-MVD": {
+    url: family2,
+    alt: "Fotografía familiar de Eulalia Huidobro Cano",
+    caption: "Fotografía del archivo familiar aportada por Ricardo del Río.",
+    source: "https://www.familysearch.org/es/tree/person/L2SN-MVD",
+    sourceLabel: "Archivo familiar del Río · ficha en FamilySearch",
+  },
   "LZPK-PLF": {
     url: img7,
     alt: "Representación de Luis VIII el León, rey de Francia",

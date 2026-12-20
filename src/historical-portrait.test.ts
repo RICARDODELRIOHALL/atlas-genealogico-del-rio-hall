@@ -12,7 +12,11 @@ it("illustrates each exact historical identity already drawn by the full tree", 
   const ds = merge(seed, branch as unknown as Dataset, "test-portrait", "branch.json").ds;
   const ids = ["LHWP-6YX", "9SS7-5BT", "LYWX-CBR", "9CQX-DXX", "9HD3-MC1", "L41W-5SK", "L8WY-WSB", "LZPK-PLF", "9HK3-SWC", "LBYQ-Z26", "MF7F-HQF", "9HMM-VB6", "2Z3H-71Z"];
   const people = ds.persons.filter(p => historicalPortrait(p.fsId));
-  expect([...new Set(people.map(p => p.fsId))].sort()).toEqual([...ids].sort());
+  const familyIds = ["KCVC-K45", "KD32-DX8", "L2SN-MVD"];
+  expect([...new Set(people.map(p => p.fsId))].sort()).toEqual([...ids, ...familyIds].sort());
+  for (const id of familyIds) {
+    expect(historicalPortrait(id)?.source).toBe(`https://www.familysearch.org/es/tree/person/${id}`);
+  }
   const d = derive(ds);
   const layout = computeLayout(d, ds.meta.root);
   for (const fsId of ids) {
