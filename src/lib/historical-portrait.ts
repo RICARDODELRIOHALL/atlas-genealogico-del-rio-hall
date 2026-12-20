@@ -1,3 +1,5 @@
+import f0 from "@/assets/retrato-93dv-3cr.jpg";
+import f1 from "@/assets/retrato-99r3-1tl.jpg";
 import greatGrandparent0 from "@/assets/retrato-kl83-g8d.jpg";
 import greatGrandparent1 from "@/assets/retrato-9kfk-fjx.jpg";
 import familyNext0 from "@/assets/retrato-l2mq-cnf.jpg";
@@ -31,6 +33,8 @@ interface HistoricalPortrait {
 }
 
 const portraits: Readonly<Record<string, HistoricalPortrait>> = {
+  "93DV-3CR": { url: f0, alt: "Retrato de Miguel Huidobro González", caption: "Retrato del archivo familiar identificado por nombre en el árbol ilustrado Del Río Hall de 2020.", source: "https://www.familysearch.org/es/tree/person/93DV-3CR", sourceLabel: "Archivo familiar Del Río Hall · ficha en FamilySearch" },
+  "99R3-1TL": { url: f1, alt: "Retrato de Salvador Darqui Leguía", caption: "Retrato del archivo familiar identificado por nombre en el árbol ilustrado Del Río Hall de 2020.", source: "https://www.familysearch.org/es/tree/person/99R3-1TL", sourceLabel: "Archivo familiar Del Río Hall · ficha en FamilySearch" },
   "KL83-G8D": {
     url: greatGrandparent0,
     alt: "Retrato familiar de Charles James Hall Sculthorpe",
