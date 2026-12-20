@@ -76,10 +76,10 @@ export function PersonPanel({ d, id, appCount, onClose, goTo, actions, registere
         <div className="space-y-5 p-4">
           {aras && (
             <figure className="flex items-start gap-3 rounded-md border border-gold/40 bg-card p-3">
-              <div className="relative w-14 shrink-0">
+              {!portrait && <div className="relative w-14 shrink-0">
                 <img src={arasEmblem} alt="" className="h-14 w-14" width={56} height={56} />
                 {aras === "migration" && <Compass aria-hidden="true" className="absolute -bottom-1 -right-1 h-5 w-5 rounded-full bg-[#fff2c7] p-0.5 text-[#173f35]" />}
-              </div>
+              </div>}
               <figcaption className="text-sm text-muted-foreground">
                 <p className="font-semibold text-foreground">{arasTitle}</p>
                 {aras === "origin" && <p className="mt-1">Primer antepasado identificado de esta rama en el árbol.</p>}

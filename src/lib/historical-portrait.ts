@@ -1,3 +1,8 @@
+import familyNext0 from "@/assets/retrato-l2mq-cnf.jpg";
+import familyNext1 from "@/assets/retrato-l2mq-cgg.jpg";
+import familyNext2 from "@/assets/retrato-l2sf-1ck.jpg";
+import familyNext3 from "@/assets/retrato-mbtf-bq4.jpg";
+import familyNext4 from "@/assets/retrato-9k92-98n.jpg";
 import family0 from "@/assets/retrato-kcvc-k45.jpg";
 import family1 from "@/assets/retrato-kd32-dx8.jpg";
 import family2 from "@/assets/retrato-l2sn-mvd.jpg";
@@ -24,6 +29,41 @@ interface HistoricalPortrait {
 }
 
 const portraits: Readonly<Record<string, HistoricalPortrait>> = {
+  "L2MQ-CNF": {
+    url: familyNext0,
+    alt: "Retrato familiar de Juan del Río Huidobro",
+    caption: "Imagen del archivo familiar aportada por Ricardo del Río.",
+    source: "https://www.familysearch.org/es/tree/person/L2MQ-CNF",
+    sourceLabel: "Archivo familiar del Río · ficha en FamilySearch",
+  },
+  "L2MQ-CGG": {
+    url: familyNext1,
+    alt: "Retrato familiar de Raquel Hall Huidobro",
+    caption: "Imagen del archivo familiar aportada por Ricardo del Río.",
+    source: "https://www.familysearch.org/es/tree/person/L2MQ-CGG",
+    sourceLabel: "Archivo familiar del Río · ficha en FamilySearch",
+  },
+  "L2SF-1CK": {
+    url: familyNext2,
+    alt: "Retrato familiar de Salvador Fortino del Río Darqui",
+    caption: "Imagen del archivo familiar aportada por Ricardo del Río.",
+    source: "https://www.familysearch.org/es/tree/person/L2SF-1CK",
+    sourceLabel: "Archivo familiar del Río · ficha en FamilySearch",
+  },
+  "MBTF-BQ4": {
+    url: familyNext3,
+    alt: "Retrato familiar de Carlos Hall de la Isla",
+    caption: "Imagen del archivo familiar aportada por Ricardo del Río.",
+    source: "https://www.familysearch.org/es/tree/person/MBTF-BQ4",
+    sourceLabel: "Archivo familiar del Río · ficha en FamilySearch",
+  },
+  "9K92-98N": {
+    url: familyNext4,
+    alt: "Retrato familiar de Raquel Huidobro Cano",
+    caption: "Imagen del archivo familiar aportada por Ricardo del Río.",
+    source: "https://www.familysearch.org/es/tree/person/9K92-98N",
+    sourceLabel: "Archivo familiar del Río · ficha en FamilySearch",
+  },
   "KCVC-K45": {
     url: family0,
     alt: "Fotografía familiar de Miguel Ángel Huidobro Azúa",
