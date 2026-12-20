@@ -1,3 +1,5 @@
+import greatGrandparent0 from "@/assets/retrato-kl83-g8d.jpg";
+import greatGrandparent1 from "@/assets/retrato-9kfk-fjx.jpg";
 import familyNext0 from "@/assets/retrato-l2mq-cnf.jpg";
 import familyNext1 from "@/assets/retrato-l2mq-cgg.jpg";
 import familyNext2 from "@/assets/retrato-l2sf-1ck.jpg";
@@ -29,6 +31,20 @@ interface HistoricalPortrait {
 }
 
 const portraits: Readonly<Record<string, HistoricalPortrait>> = {
+  "KL83-G8D": {
+    url: greatGrandparent0,
+    alt: "Retrato familiar de Charles James Hall Sculthorpe",
+    caption: "Retrato identificado en el árbol ilustrado de la familia Del Río Hall de 2020.",
+    source: "https://www.familysearch.org/es/tree/person/KL83-G8D",
+    sourceLabel: "Archivo familiar Del Río Hall · ficha en FamilySearch",
+  },
+  "9KFK-FJX": {
+    url: greatGrandparent1,
+    alt: "Retrato familiar de Emilia María de la Paz de la Isla Kennedy",
+    caption: "Retrato identificado en el árbol ilustrado de la familia Del Río Hall de 2020.",
+    source: "https://www.familysearch.org/es/tree/person/9KFK-FJX",
+    sourceLabel: "Archivo familiar Del Río Hall · ficha en FamilySearch",
+  },
   "L2MQ-CNF": {
     url: familyNext0,
     alt: "Retrato familiar de Juan del Río Huidobro",
