@@ -144,7 +144,7 @@
 .pcard .node-portrait {
   position: absolute; left: 10px; top: 50%; width: 56px; height: 76px;
   transform: translateY(-50%); object-fit: contain; background: var(--card); border-radius: 4px;
-  border: 1px solid var(--gold); pointer-events: none;
+  border: 1px solid var(--gold); pointer-events: auto;
 }
 [data-zoom="far"] .pcard.with-portrait .node-portrait { visibility: visible; }
 .pcard:hover { border-color: color-mix(in oklab, var(--gold) 50%, var(--border)); }
