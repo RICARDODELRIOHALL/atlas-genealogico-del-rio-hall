@@ -1,4 +1,5 @@
 // @ts-nocheck -- strict indexed-access checks relaxed for genealogy graph code
+import { motherChildren } from "./mother-children";
 import type { Derived } from "./types";
 import { historicalPortrait } from "@/lib/historical-portrait";
 import { routeLateFamilies } from "./late-connectors";
@@ -63,6 +64,7 @@ export function computeLayout(d: Derived, root: string, hypothesis?: { roger: st
       size.width = Math.min(CARD_W, size.width + 70);
       size.height = Math.max(94, size.height);
     }
+    if (motherChildren(d,pid).length) size.height += 26;
     const a: Appearance = { key: `a${seq++}`, personId: pid, gen: depth + 1, depth, isRef: false, childKey: child, parentKeys: [], x: 0, y: 0, ...size, group };
     if (deduplicatedGenerations.has(a.gen)) {
       const cards = generationCards.get(a.gen) ?? generationCards.set(a.gen, new Map()).get(a.gen)!;

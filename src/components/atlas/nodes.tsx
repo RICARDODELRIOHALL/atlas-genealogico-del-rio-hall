@@ -1,3 +1,6 @@
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { ChildNames } from "./ChildrenDropdown";
+import type { ChildEntry } from "@/lib/genealogy/mother-children";
 import { PortraitPreview } from "./PortraitPreview";
 import { memo } from "react";
 import type { CSSProperties } from "react";
@@ -7,7 +10,7 @@ import { historicalPortrait } from "@/lib/historical-portrait";
 import { Compass } from "lucide-react";
 import { arasBranch, arasEmblem, arasTitle } from "@/lib/aras-branch";
 
-export type PersonNodeData = { p: Person; gen: number; isRef: boolean; branch: string; color?: string; focusRole?: string };
+export type PersonNodeData = { p: Person; gen: number; isRef: boolean; branch: string; maternalKids?: ChildEntry[]; color?: string; focusRole?: string };
 export const BRANCH_LABEL_W = 3200;
 export const BRANCH_LABEL_H = 700;
 export const GEN_LABEL_H = 140;
@@ -28,6 +31,13 @@ export const PersonNode = memo(function PersonNode({ data }: NodeProps<Node<Pers
         <span>{p.fsId || p.id}</span>{!data.focusRole && <span className="opacity-60">G{gen}</span>}
         {isRef && <span className="flag">↪ repetido</span>}
       </div>
+      {!!data.maternalKids?.length && <Popover>
+        <PopoverTrigger asChild><button type="button" className="nodrag nopan mt-1 self-start text-xs font-medium text-gold underline-offset-2 hover:underline" onClick={e => e.stopPropagation()} aria-label={`Ver hijos de ${p.name} (${data.maternalKids.length})`}>Ver hijos ({data.maternalKids.length})</button></PopoverTrigger>
+        <PopoverContent side="bottom" align="start" className="max-h-[min(65vh,420px)] overflow-y-auto text-sm" onClick={e => e.stopPropagation()}>
+          <h3 className="font-medium text-gold">Hijos de {p.name}</h3>
+          <ChildNames children={data.maternalKids} />
+        </PopoverContent>
+      </Popover>}
       <Handle type="source" position={Position.Right} isConnectable={false} style={{ opacity: 0 }} />
     </div>
   );

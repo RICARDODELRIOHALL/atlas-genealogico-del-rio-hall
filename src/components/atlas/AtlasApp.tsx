@@ -18,6 +18,7 @@ import { atlasEdgeTypes } from "./LateConnector";
 import { Toolbar } from "./Toolbar";
 import { DirectAncestors } from "./DirectAncestors";
 import { RootGraphSign } from "./RootGraphSign";
+import { motherChildren } from "@/lib/genealogy/mother-children";
 import { principalSiblingIds } from "@/lib/genealogy/direct-ancestors";
 
 const INITIAL_GENERATIONS = 5;
@@ -120,7 +121,7 @@ function Atlas({ ds, setDs }: { ds: Dataset; setDs: (d: Dataset) => Promise<void
   const baseNodes = useMemo<Node[]>(() => {
     const n: Node[] = layout.apps.map((a) => ({
       id: a.key, type: "person", position: { x: a.x, y: a.y - a.height / 2 }, width: a.width, height: a.height, draggable: false, connectable: false,
-      data: { p: d.byId.get(a.personId)!, gen: a.gen, isRef: a.isRef, branch: appBranch.get(a.key)!, color: BRANCH_COLORS[appBranch.get(a.key)!] } satisfies PersonNodeData,
+      data: { p: d.byId.get(a.personId)!, gen: a.gen, isRef: a.isRef, branch: appBranch.get(a.key)!, color: BRANCH_COLORS[appBranch.get(a.key)!], maternalKids: motherChildren(d, a.personId) } satisfies PersonNodeData,
     }));
     for (const u of layout.unions) n.push({ id: u.key, type: "union", position: { x: u.x - 4, y: u.y - 4 }, draggable: false, selectable: false, data: {} });
     const top = layout.bounds.minY;

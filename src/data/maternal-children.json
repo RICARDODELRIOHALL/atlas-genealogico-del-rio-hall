@@ -1,0 +1,60 @@
+{
+  "L2MQ-CGG": {
+    "depth": 1,
+    "children": []
+  },
+  "L2SN-MVD": {
+    "depth": 2,
+    "children": []
+  },
+  "9K92-98N": {
+    "depth": 2,
+    "children": []
+  },
+  "KD32-DX8": {
+    "depth": 3,
+    "children": []
+  },
+  "9X9C-J9J": {
+    "depth": 3,
+    "children": []
+  },
+  "9KFK-FJX": {
+    "depth": 3,
+    "children": []
+  },
+  "99RX-XTY": {
+    "depth": 4,
+    "children": [
+      {
+        "key": "extra-1",
+        "name": "Josefa Darqui Sanchez"
+      }
+    ]
+  },
+  "MWV5-HDF": {
+    "depth": 4,
+    "children": []
+  },
+  "M8HX-TPT": {
+    "depth": 4,
+    "children": []
+  },
+  "9MXH-JJ9": {
+    "depth": 4,
+    "children": [
+      {
+        "key": "extra-1",
+        "name": "Paz Isla Kennedy"
+      }
+    ]
+  },
+  "L2SN-DM8": {
+    "depth": 4,
+    "children": []
+  },
+  "93DV-3ZS": {
+    "depth": 4,
+    "children": []
+  }
+}

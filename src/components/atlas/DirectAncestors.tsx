@@ -1,3 +1,5 @@
+import { ChildrenDropdown } from "./ChildrenDropdown";
+import { motherChildren } from "@/lib/genealogy/mother-children";
 import { PortraitPreview } from "./PortraitPreview";
 import { historicalPortrait } from "@/lib/historical-portrait";
 import { useMemo } from "react";
@@ -68,11 +70,11 @@ export function DirectAncestors({ d, root, designated, equalPrincipals, openPers
                       {[...group.values()].map(({ id, via }) => {
                         const p = d.byId.get(id)!;
                         const portrait = historicalPortrait(p.fsId);
-                        return <li key={id} className="flex min-w-0 items-start gap-2">{portrait && <PortraitPreview src={portrait.url} alt={portrait.alt} width={44} height={56} className="w-11" />}<button type="button" onClick={() => openPerson(id)} className="block w-full break-words rounded border border-border bg-card p-2 text-left text-sm hover:bg-accent focus-visible:ring-2 focus-visible:ring-gold">
+                        return <li key={id} className="flex min-w-0 items-start gap-2">{portrait && <PortraitPreview src={portrait.url} alt={portrait.alt} width={44} height={56} className="w-11" />}<div className="min-w-0 flex-1"><button type="button" onClick={() => openPerson(id)} className="block w-full break-words rounded border border-border bg-card p-2 text-left text-sm hover:bg-accent focus-visible:ring-2 focus-visible:ring-gold">
                           <span className="block min-w-0 font-semibold">{p.name}</span>
                           {life(p) && <span className="block text-xs text-muted-foreground">{life(p)}</span>}
                           {index > 0 && via.map(({ child, role }) => <span key={`${child}-${role}`} className="block text-xs text-muted-foreground">{role === "padre" ? "Padre de" : role === "madre" ? "Madre de" : "Progenitor de"} {d.byId.get(child)?.name}</span>)}
-                        </button></li>;
+                        </button><ChildrenDropdown children={motherChildren(d,id)} openPerson={openPerson} /></div></li>;
                       })}
                     </ul> : <p className="text-xs text-muted-foreground">Sin registro en esta rama</p>}
                   </div>

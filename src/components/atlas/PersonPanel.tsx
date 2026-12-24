@@ -1,4 +1,6 @@
 // @ts-nocheck -- strict indexed-access checks relaxed for genealogy graph code
+import { ChildrenDropdown } from "./ChildrenDropdown";
+import { motherChildren } from "@/lib/genealogy/mother-children";
 import { PortraitPreview } from "./PortraitPreview";
 import { HistoricalBiography } from "./HistoricalBiography";
 import { X, ExternalLink, GitBranch, ArrowDownToLine, Route, Crosshair, FileDown, Flag } from "lucide-react";
@@ -33,6 +35,7 @@ export function PersonPanel({ d, id, appCount, onClose, goTo, actions, registere
   );
   const affinityRoute = fitzAlanLancasterRoute(d, id);
   const { parents, children: kids } = familyMembersForDisplay(d, id);
+  const maternalKids = motherChildren(d,id);
   const unions = d.unionOf.get(id) ?? [];
   const [choosingPair, setChoosingPair] = useState(false);
   const pairOptions = [...new Set(unions.map(u => u.a === id ? u.b : u.a))].map(other => ({
@@ -183,7 +186,7 @@ export function PersonPanel({ d, id, appCount, onClose, goTo, actions, registere
           </section>
           <section>
             <h3 className="mb-1 text-xs uppercase tracking-widest text-gold">Hijos registrados</h3>
-            {kids.length ? kids.map((k) => <PersonLink key={k} pid={k} />) : <p className="text-sm italic text-muted-foreground">Sin información</p>}
+            {maternalKids.length ? <ChildrenDropdown children={maternalKids} openPerson={goTo} /> : kids.length ? kids.map((k) => <PersonLink key={k} pid={k} />) : <p className="text-sm italic text-muted-foreground">Sin información</p>}
           </section>
           <section className="rounded-md bg-secondary/60 p-3 text-sm">
             <h3 className="mb-1 text-xs uppercase tracking-widest text-gold">Fuentes</h3>
