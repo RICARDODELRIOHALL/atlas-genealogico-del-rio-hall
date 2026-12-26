@@ -60,7 +60,7 @@ export function computeLayout(d: Derived, root: string, hypothesis?: { roger: st
   const mk = (pid: string, depth: number, child: string | null, group: Appearance["group"]) => {
     const person = d.byId.get(pid);
     const size = personCardSize(person?.name ?? "");
-    if (historicalPortrait(person?.fsId)) {
+    if (historicalPortrait(person?.fsId || person?.id)) {
       size.width = Math.min(CARD_W, size.width + 70);
       size.height = Math.max(94, size.height);
     }

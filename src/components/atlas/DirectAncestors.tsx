@@ -69,7 +69,7 @@ export function DirectAncestors({ d, root, designated, equalPrincipals, openPers
                     {group.size ? <ul className="grid gap-1.5 sm:grid-cols-2">
                       {[...group.values()].map(({ id, via }) => {
                         const p = d.byId.get(id)!;
-                        const portrait = historicalPortrait(p.fsId);
+                        const portrait = historicalPortrait(p.fsId || p.id);
                         return <li key={id} className="flex min-w-0 items-start gap-2">{portrait && <PortraitPreview src={portrait.url} alt={portrait.alt} width={44} height={56} className="w-11" />}<div className="min-w-0 flex-1"><button type="button" onClick={() => openPerson(id)} className="block w-full break-words rounded border border-border bg-card p-2 text-left text-sm hover:bg-accent focus-visible:ring-2 focus-visible:ring-gold">
                           <span className="block min-w-0 font-semibold">{p.name}</span>
                           {life(p) && <span className="block text-xs text-muted-foreground">{life(p)}</span>}

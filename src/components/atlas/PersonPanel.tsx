@@ -25,7 +25,7 @@ export function PersonPanel({ d, id, appCount, onClose, goTo, actions, registere
   appearanceKey: string | null; focusParentage: (childId: string, parentId: string, appearanceKey?: string | null) => void;
 }) {
   const p = d.byId.get(id)!;
-  const portrait = historicalPortrait(p.fsId);
+  const portrait = historicalPortrait(p.fsId || p.id);
   const aras = arasBranch(p.fsId);
   const [route, setRoute] = useState<string[] | null>(null);
   const PersonLink = ({ pid, extra }: { pid: string; extra?: string }) => (
