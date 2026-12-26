@@ -5,3 +5,7 @@ it("uses the transparent family shield for exactly the selected descendants with
   for (const id of ["L2MQ-CNF","L2SF-1CK","GQKG-X6R","L2SN-MP1"]) { expect(historicalPortrait(id)).toBeTruthy(); expect(historicalPortrait(id)?.url).not.toContain("escudo-del-rio.webp"); }
   expect(historicalPortrait("constructor")).toBeUndefined();
 });
+
+it("keeps the same transparent shield along the recorded Del Rio ancestral line from Jose to Francisco", () => {
+  for (const id of ["L2SN-XY4","L2SN-5TR","M925-92T","LTVM-H9H","L2SJ-9JV","GGRZ-82K","LCM7-8MJ","LCMH-365","L2SJ-QSH"]) expect(historicalPortrait(id)?.url).toContain("escudo-del-rio.webp");
+});
