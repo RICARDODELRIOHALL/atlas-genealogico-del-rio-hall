@@ -3,6 +3,8 @@ import { motherChildren } from "@/lib/genealogy/mother-children";
 import { PortraitPreview } from "./PortraitPreview";
 import { historicalPortrait } from "@/lib/historical-portrait";
 import { useMemo } from "react";
+import { ReferenceAncestors } from "./ReferenceAncestors";
+import { referenceAncestors } from "@/lib/genealogy/reference-ancestors";
 import { FAMILY_TREE_HEADING } from "@/lib/app-config";
 import type { Derived } from "@/lib/genealogy/types";
 import { ancestorSides, directAncestorRows, principalSiblingIds } from "@/lib/genealogy/direct-ancestors";
@@ -16,6 +18,7 @@ const sides = {
 
 export function DirectAncestors({ d, root, designated, equalPrincipals, openPerson }: { d: Derived; root: string; designated?: string[]; equalPrincipals?: boolean; openPerson: (id: string) => void }) {
   const rows = useMemo(() => directAncestorRows(d, root), [d, root]);
+  const references = useMemo(() => referenceAncestors(d, [root, ...principalSiblingIds(d, root, designated)]), [d, root, designated]);
   const person = d.byId.get(root);
   if (!person) return null;
   const peers = principalSiblingIds(d, root, designated).map(id => d.byId.get(id)!);
@@ -24,6 +27,7 @@ export function DirectAncestors({ d, root, designated, equalPrincipals, openPers
       <div className="mx-auto max-w-5xl py-3 sm:py-6">
         <h1 id="atlas-ancestor-title" className="break-words font-serif text-2xl font-semibold text-gold sm:text-4xl">{FAMILY_TREE_HEADING}</h1>
         <p className="mt-2 text-sm text-muted-foreground">Antepasados directos, de padres a tatarabuelos. Toca un nombre para abrir su ficha.</p>
+        <ReferenceAncestors entries={references} openPerson={openPerson} />
         {equalPrincipals && peers.length > 0 ? (
           <section aria-label="Grupo principal" className="mt-4 rounded-xl border border-gold/60 bg-card p-3 sm:p-5">
             <h2 className="mb-3 font-serif text-xl font-semibold text-gold">Hermanos del grupo principal</h2>
