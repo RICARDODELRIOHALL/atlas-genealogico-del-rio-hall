@@ -1,0 +1,237 @@
+{
+  "referenceRootId": "I1",
+  "referenceName": "Ricardo Del Río Hall",
+  "asOf": "29/12/2026",
+  "matches": [
+    {
+      "name": "Thomas Jefferson",
+      "role": "Presidente de los Estados Unidos",
+      "category": "Líderes",
+      "relation": "Primo octavo de su antepasado de la 6.ª generación",
+      "portrait": {
+        "src": "portraits/famoso-08.jpg",
+        "credit": "Rembrandt Peale · Miniatura de Wikimedia Commons",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Official_Presidential_portrait_of_Thomas_Jefferson_(by_Rembrandt_Peale,_1800).jpg",
+        "license": "Dominio público"
+      }
+    },
+    {
+      "name": "James K. Polk",
+      "role": "Presidente de los Estados Unidos",
+      "category": "Líderes",
+      "relation": "Primo noveno de su tatarabuela",
+      "portrait": {
+        "src": "portraits/famoso-03.jpg",
+        "credit": "Mathew B. Brady; restauración/recorte Superwikifan · Miniatura de Wikimedia Commons",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:James_K._Polk_restored_(3x4_cropped).jpg",
+        "license": "Dominio público"
+      }
+    },
+    {
+      "name": "Calvin Coolidge",
+      "role": "Presidente de los Estados Unidos",
+      "category": "Líderes",
+      "relation": "Primo décimo de su tatarabuela",
+      "portrait": {
+        "src": "portraits/famoso-01.jpg",
+        "credit": "Harris & Ewing · Miniatura de Wikimedia Commons",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:President_Calvin_Coolidge,_1924_portrait_photograph_(3x4_cropped_2).jpeg",
+        "license": "Dominio público"
+      }
+    },
+    {
+      "name": "William Howard Taft",
+      "role": "Presidente de los Estados Unidos",
+      "category": "Líderes",
+      "relation": "Primo undécimo de su abuelo",
+      "portrait": {
+        "src": "portraits/famoso-11.jpg",
+        "credit": "Pach Brothers; restauración Adam Cuerden · Miniatura de Wikimedia Commons",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:William_Howard_Taft_by_Pach_Brothers_(3x4_ropped)_(cropped).jpg",
+        "license": "Dominio público"
+      }
+    },
+    {
+      "name": "Theodore Roosevelt",
+      "role": "Presidente de los Estados Unidos",
+      "category": "Líderes",
+      "relation": "Primo duodécimo de su madre",
+      "portrait": {
+        "src": "portraits/famoso-09.jpg",
+        "credit": "Pach Brothers; restauración Adam Cuerden · Miniatura de Wikimedia Commons",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Theodore_Roosevelt_by_the_Pach_Bros_(4x5_cropped)_(3).jpg",
+        "license": "Dominio público"
+      }
+    },
+    {
+      "name": "Winston Churchill",
+      "role": "Primer ministro del Reino Unido",
+      "category": "Líderes",
+      "relation": "Primo duodécimo de su madre",
+      "portrait": {
+        "src": "portraits/famoso-10.jpg",
+        "credit": "Autor no identificado; Wikimedia Commons · Miniatura de Wikimedia Commons",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Sir_Winston_Churchill_-_19086236948_(restored).jpg",
+        "license": "Dominio público"
+      }
+    },
+    {
+      "name": "Franklin D. Roosevelt",
+      "role": "Presidente de los Estados Unidos",
+      "category": "Líderes",
+      "relation": "Primo decimotercero de su madre",
+      "portrait": {
+        "src": "portraits/famoso-02.jpg",
+        "credit": "Leon Perskie · Miniatura de Wikimedia Commons",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:FDR-1944-Campaign-Portrait_(3x4_retouched,_cropped).jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
+      }
+    },
+    {
+      "name": "Diana de Gales",
+      "role": "Princesa de Gales",
+      "category": "Líderes",
+      "relation": "Prima decimocuarta",
+      "portrait": {
+        "src": "portraits/famoso-05.jpg",
+        "credit": "John Mathew Smith & www.celebrity-photos.com · Miniatura de Wikimedia Commons",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Diana,_Princess_of_Wales_1997_(2).jpg",
+        "license": "CC BY-SA 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0"
+      }
+    },
+    {
+      "name": "Richard Nixon",
+      "role": "Presidente de los Estados Unidos",
+      "category": "Líderes",
+      "relation": "Primo decimocuarto",
+      "portrait": {
+        "src": "portraits/famoso-06.jpg",
+        "credit": "U.S. Army Audiovisual Center · Miniatura de Wikimedia Commons",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Richard_Nixon_presidential_portrait_(2).jpg",
+        "license": "Dominio público"
+      }
+    },
+    {
+      "name": "Charles Darwin",
+      "role": "Naturalista",
+      "category": "Inventores y científicos",
+      "relation": "Primo noveno de su antepasado de la 5.ª generación",
+      "portrait": {
+        "src": "portraits/famoso-18.jpg",
+        "credit": "Henry Maull y John Fox; recorte Beao · Miniatura de Wikimedia Commons",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Charles_Darwin_seated_crop.jpg",
+        "license": "Dominio público"
+      }
+    },
+    {
+      "name": "Katharine Hepburn",
+      "role": "Actriz",
+      "category": "Artistas",
+      "relation": "Prima duodécima de su abuelo",
+      "portrait": {
+        "src": "portraits/famoso-14.jpg",
+        "credit": "Metro-Goldwyn-Mayer Studios; restauración Adam Cuerden · Miniatura de Wikimedia Commons",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Katharine_Hepburn_publicity_photograph.jpg",
+        "license": "Dominio público"
+      }
+    },
+    {
+      "name": "Emily Dickinson",
+      "role": "Autora",
+      "category": "Artistas",
+      "relation": "Prima duodécima de su abuelo",
+      "portrait": {
+        "src": "portraits/famoso-16.png",
+        "credit": "Autor desconocido · Miniatura de Wikimedia Commons",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Black-white_photograph_of_Emily_Dickinson2.png",
+        "license": "Dominio público"
+      }
+    },
+    {
+      "name": "Salvador Dalí",
+      "role": "Pintor",
+      "category": "Artistas",
+      "relation": "Primo decimotercero",
+      "portrait": {
+        "src": "portraits/famoso-12.jpg",
+        "credit": "Carl Van Vechten · Miniatura de Wikimedia Commons",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Salvador_Dal%C3%AD_1939.jpg",
+        "license": "Dominio público"
+      }
+    },
+    {
+      "name": "Lucille Ball",
+      "role": "Actriz",
+      "category": "Artistas",
+      "relation": "Prima decimotercera de su madre",
+      "portrait": {
+        "src": "portraits/famoso-19.jpg",
+        "credit": "CBS Television · Miniatura de Wikimedia Commons",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:LDBALL1950s.jpg",
+        "license": "Dominio público"
+      }
+    },
+    {
+      "name": "Marilyn Monroe",
+      "role": "Actriz y modelo",
+      "category": "Artistas",
+      "relation": "Prima decimotercera de su madre",
+      "portrait": {
+        "src": "portraits/famoso-04.jpg",
+        "credit": "Bert Parry · Miniatura de Wikimedia Commons",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Monroecirca1953.jpg",
+        "license": "Dominio público"
+      }
+    },
+    {
+      "name": "Buster Keaton",
+      "role": "Actor",
+      "category": "Artistas",
+      "relation": "Primo decimocuarto",
+      "portrait": {
+        "src": "portraits/famoso-13.jpg",
+        "credit": "Bain News Service · Miniatura de Wikimedia Commons",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Busterkeaton_edit.jpg",
+        "license": "Dominio público"
+      }
+    },
+    {
+      "name": "Jim Thorpe",
+      "role": "Atleta olímpico",
+      "category": "Atletas olímpicos",
+      "relation": "Primo decimotercero de su madre",
+      "portrait": {
+        "src": "portraits/famoso-15.jpg",
+        "credit": "Underwood & Underwood · Miniatura de Wikimedia Commons",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Jim_Thorpe_1913b-cr.jpg",
+        "license": "Dominio público"
+      }
+    },
+    {
+      "name": "Bob Mathias",
+      "role": "Atleta olímpico",
+      "category": "Atletas olímpicos",
+      "relation": "Primo decimocuarto",
+      "portrait": {
+        "src": "portraits/famoso-17.jpg",
+        "credit": "Biographical Directory of United States Congress · Miniatura de Wikimedia Commons",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bob_Mathias_Congress.jpg",
+        "license": "Dominio público"
+      }
+    },
+    {
+      "name": "Susan B. Anthony",
+      "role": "Líder del sufragio femenino",
+      "category": "Personajes históricos",
+      "relation": "Prima décima de su tatarabuela",
+      "portrait": {
+        "src": "portraits/famoso-07.jpg",
+        "credit": "Autor desconocido · Miniatura de Wikimedia Commons",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:SB_Anthony_from_RoRaWW.jpg",
+        "license": "Dominio público"
+      }
+    }
+  ]
+}

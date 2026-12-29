@@ -1,3 +1,5 @@
+import { FamousRelatives } from "./FamousRelatives";
+import famousCatalog from "@/data/famous-relatives.json";
 import { ChildrenDropdown } from "./ChildrenDropdown";
 import { motherChildren } from "@/lib/genealogy/mother-children";
 import { PortraitPreview } from "./PortraitPreview";
@@ -87,6 +89,7 @@ export function DirectAncestors({ d, root, designated, equalPrincipals, openPers
           </section>
         ))}
         <ReferenceAncestors entries={references} openPerson={openPerson} />
+        <FamousRelatives rootId={root} catalog={famousCatalog} />
       </div>
     </main>
   );
